@@ -66,3 +66,19 @@ until-log cra://debug?selectedTab=history selected tab history: chrome://history
 until-log cra://debug?spaceLock=history space lock history: .* open in front, sidebar list, page page
 cra://debug?spaceLockDo=lockNow
 until-log cra://debug?spaceLock=pagesrelocked space lock pagesrelocked: .* locked in front
+# Paste and Go asks: refused, nothing opens; unlocked, the copied link opens in sight.
+cra://debug?setPasteboard=http://127.0.0.1:47612/page.html?n=pasted
+cra://debug?spaceLockAnswer=no
+cra://debug?key=v,9,1572864
+expect-log paste and go: address
+wait 1
+until-log cra://debug?browserWindows=nopaste browser windows nopaste: kind=normal listed=1 tabs=2 open=0
+until-log cra://debug?spaceLock=nopaste space lock nopaste: .* locked in front, sidebar lock, page lock, pages 0
+reject-log GET /page\.html\?n=pasted
+cra://debug?spaceLockAnswer=yes
+cra://debug?key=v,9,1572864
+expect-log GET /page\.html\?n=pasted
+until-log cra://debug?spaceLock=pasted space lock pasted: .* open in front, sidebar list, page page
+until-log cra://debug?selectedTab=pasted selected tab pasted: \S+n=pasted$
+cra://debug?spaceLockDo=lockNow
+until-log cra://debug?spaceLock=relocked space lock relocked: .* locked in front
