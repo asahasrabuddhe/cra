@@ -35,3 +35,34 @@ expect-log menu press Tabs/Reset all tabs in this Space: no enabled row
 cra://action/resetSpaceTabs
 wait 1
 until-log cra://debug?browserWindows=noreset Cra browser windows noreset: .* tabs=\[\S*n=away\]
+# The commands that open a page ask, and so do the Help and Extensions menus: refused, no page opens; unlocked, View History opens in sight.
+cra://debug?spaceLockAnswer=no
+cra://action/viewArchive
+cra://action/openPasswords
+cra://action/manageExtensions
+cra://action/languageSettings
+cra://action/clearBrowsingData
+cra://action/releaseNotes
+cra://debug?menuPress=Help/Cra%20Help
+cra://debug?menuPress=Extensions/Manage Extensions…
+wait 1
+reject-log menu press (Help|Extensions)/.*: no enabled row
+until-log cra://debug?spaceLock=nopages space lock nopages: .* locked in front, sidebar lock, page lock, pages 0
+until-log cra://debug?browserWindows=nopages Cra browser windows nopages: .* tabs=\[\S*n=away\]
+# From an incognito window the extensions page goes to the normal one, so its space is the one that asks.
+cra://action/newIncognitoWindow
+until-log cra://debug?browserWindows=incognito browser windows incognito: count=2
+cra://debug?menuPress=Extensions/Manage Extensions…
+wait 1
+until-log cra://debug?browserWindows=noextensions browser windows noextensions: kind=normal listed=1 tabs=1 open=0
+cra://action/closeWindow
+until-log cra://debug?browserWindows=closed browser windows closed: count=1
+cra://debug?spaceLockAnswer=yes
+# Join Meeting with no meeting on has nothing to open, so it doesn't ask.
+cra://action/joinNextMeeting
+until-log cra://debug?spaceLock=nomeeting space lock nomeeting: .* locked in front, sidebar lock
+cra://action/viewArchive
+until-log cra://debug?selectedTab=history selected tab history: chrome://history
+until-log cra://debug?spaceLock=history space lock history: .* open in front, sidebar list, page page
+cra://debug?spaceLockDo=lockNow
+until-log cra://debug?spaceLock=pagesrelocked space lock pagesrelocked: .* locked in front

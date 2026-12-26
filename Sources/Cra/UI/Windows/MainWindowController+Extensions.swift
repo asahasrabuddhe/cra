@@ -920,9 +920,15 @@ extension MainWindowController {
         }
     }
 
+    /// The space the tab goes to is unlocked first (#2850): this window's, or a normal window's for a page that can't load in
+    /// incognito (SidebarStore.createTab).
     func openTab(_ url: String) {
-        store.createTab(url: url, select: true, window: windowID)
-        showWindow(nil)
+        let target = isIncognito && !IncognitoPages.allows(url) ? app.normalWindow : self
+        app.unlockSpace(target.focusedSpaceID) { [weak self] in
+            guard let self else { return }
+            store.createTab(url: url, select: true, window: windowID)
+            showWindow(nil)
+        }
     }
 
     /// The share list over the Site Control Center's Share button; the control center stays

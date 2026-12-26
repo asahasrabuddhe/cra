@@ -44,6 +44,16 @@ extension AppDelegate {
         return store.isLocked(space: main.focusedSpaceID)
     }
 
+    /// The locked space the command `id` would open its page in, which has to be unlocked first (#2850). From an incognito or
+    /// Blank Window most of them go to a normal window; a meeting opens where it was joined, and with none on nothing would open.
+    func lockedSpaceForPage(of id: String) -> UUID? {
+        guard SpaceLockCommand.asksToUnlock.contains(id), let main else { return nil }
+        if id == "joinNextMeeting", LiveCalendarClient.shared.nextCall()?.meetingURL == nil { return nil }
+        let staysHere = id == "joinNextMeeting" || (id == "manageExtensions" && main.isBlank)
+        let space = (staysHere ? main : normalWindow).focusedSpaceID
+        return store.isLocked(space: space) ? space : nil
+    }
+
     /// Lock Space…, Lock Space Now and Unlock Space… are one command, Remove Space Lock the other (SpaceLockCommand).
     func performSpaceLock(_ id: String) {
         let lock = spaceLockInFront

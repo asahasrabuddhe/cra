@@ -56,6 +56,10 @@ public enum SpaceLockCommand {
     /// What puts something in the space in front, changes its profile or resets its tabs: nothing of it would show behind the lock.
     public static let waitForUnlock: Set<String> = ["newFolder", "newEasel", NewDocumentApp.commandID, "changeProfile", "resetSpaceTabs"]
 
+    /// What opens a page: with the space locked these ask to unlock it, then run.
+    public static let asksToUnlock: Set<String> = [HistoryPage.action, "openPasswords", "manageExtensions", "languageSettings",
+                                                   "clearBrowsingData", "releaseNotes", "joinNextMeeting"]
+
     /// Whether the command `id` is offered: neither in an Incognito or Blank Window (`standalone`), whose space takes no
     /// lock, and Remove Space Lock only with a lock to remove. A locked space takes nothing new (`waitForUnlock`).
     public static func offers(_ id: String, state: SpaceLock.State, standalone: Bool) -> Bool {

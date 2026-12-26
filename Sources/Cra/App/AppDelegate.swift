@@ -2165,11 +2165,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     @discardableResult
     func useNormalWindow() -> MainWindowController {
-        if main.isStandalone, let normal = mainWindows.first(where: { $0.windowID == store.lastNormalWindowID })
-            ?? mainWindows.first(where: { !$0.isStandalone }) {
-            store.activeWindowID = normal.windowID
-        }
+        if main.isStandalone { store.activeWindowID = normalWindow.windowID }
         return main
+    }
+
+    /// The window `useNormalWindow` goes to: the one in front unless that is an incognito or Blank Window and there is another.
+    var normalWindow: MainWindowController {
+        guard main.isStandalone else { return main }
+        return mainWindows.first { $0.windowID == store.lastNormalWindowID } ?? mainWindows.first { !$0.isStandalone } ?? main
     }
 
     /// A link from another app (#1930): the normal window in use, unless it is on a macOS desktop the user has left and
@@ -3510,7 +3513,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         main.sidebarUI.renamingID = group
     }
 
-    func perform(_ id: String) {
+    /// `unlocked`: it asked to unlock the space first, and was counted as used then.
+    func perform(_ id: String, unlocked: Bool = false) {
         // A Use Both press the page left alone comes back by OnKeyEvent or, redispatched by Chromium,
         // through the menu bar: either way it ends here, so the page didn't keep it (#374).
         if useBoth.pageLeft(id) { dropUseBothToast(id) }
@@ -3527,7 +3531,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             dialog.close()
             return
         }
-        store.recordCommandUse(id)
+        if !unlocked { store.recordCommandUse(id) }
         // A shortcut that moves the window to another tab closes the command bar over it, as Arc's does when the
         // focus moves (#1428): ⌘Y, ⌘1, ⌃Tab. One that works in the bar keeps it, and so does a space switch, which
         // the bar follows (#721; CommandBarShortcut).
@@ -3585,6 +3589,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         // A key Little Window takes the page/window actions first (⌘W, ⌘L, ⌘R…).
         if let little = keyLittleWindow, little.handle(action: id) { return }
         if waitsForUnlock(id) { return NSSound.beep() }
+        if let space = lockedSpaceForPage(of: id) {
+            return unlockSpace(space) { [weak self] in self?.perform(id, unlocked: true) }
+        }
         if let entry = LiveFolderPluginStore.shared.entry(forCommand: id) {
             guard !main.isStandalone else { return }
             SidebarMenus.addPluginFolder(entry, space: store.focusedSpace.id, store: store, window: main.window)
@@ -4294,9 +4301,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// Help menu links open as a tab in the normal window in use, like Arc's.
     @objc private func openHelpLink(_ sender: NSMenuItem) {
         guard let url = sender.representedObject as? String else { return }
-        useNormalWindow()
-        store.createTab(url: url, select: true)
-        main.showWindow(nil)
+        unlockSpace(normalWindow.focusedSpaceID) { [weak self] in
+            guard let self else { return }
+            useNormalWindow()
+            store.createTab(url: url, select: true)
+            main.showWindow(nil)
+        }
     }
 
     /// A zip of logs and page state for a bug report (Diagnostics.swift).

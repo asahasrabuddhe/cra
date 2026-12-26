@@ -524,6 +524,8 @@ extension AppDelegate {
         // (#680: Edit ▸ Redo on an easel; a posted ⇧⌘Z doesn't match the menu as a typed one does).
         if let path = dict["menuPress"]?.split(separator: "/").map(String.init), path.count == 2 {
             let menu = NSApp.mainMenu?.items.first { $0.title == path[0] }?.submenu
+            // A menu filled as it opens (Extensions) has no rows before.
+            menu.map { $0.delegate?.menuNeedsUpdate?($0) }
             menu?.update()
             if let menu, let i = menu.items.firstIndex(where: { $0.title == path[1] }), menu.items[i].isEnabled {
                 menu.performActionForItem(at: i)
