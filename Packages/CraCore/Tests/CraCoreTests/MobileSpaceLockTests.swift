@@ -6,9 +6,111 @@ import Testing
 struct MobileSpaceLockTests {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
+    /// A Mac's sidebar with a locked "Secret" and an open "Work", a pinned tab, a folder with one and a Today tab in each.
+    private struct Mac {
+        var document = SidebarDocument.fresh()
+        var secret: UUID { document.spaces[0].id }
+        var work: UUID { document.spaces[1].id }
+
+        init() {
+            document.spaces[0].title = "Secret"
+            document.spaces[0].locked = true
+            let id = UUID()
+            let boxes = [SidebarItem.container(.favorites(spaceID: id)), .container(.pinned(spaceID: id)), .container(.today(spaceID: id))]
+            document.items += boxes
+            document.spaces.append(Space(id: id, title: "Work", emoji: "💼", theme: SpaceTheme.presets[0], favoritesContainerID: boxes[0].id,
+                                         pinnedContainerID: boxes[1].id, todayContainerID: boxes[2].id, createdAt: Date(timeIntervalSince1970: 0)))
+            document.spaceOrder.append(id)
+            for space in document.spaces {
+                let name = space.title.lowercased()
+                let pinned = SidebarItem.tab("https://\(name).example/pinned", title: "\(space.title) pinned", parent: space.pinnedContainerID)
+                var folder = SidebarItem.folder("\(space.title) folder", parent: space.pinnedContainerID)
+                let inside = SidebarItem.tab("https://\(name).example/inside", title: "\(space.title) inside", parent: folder.id)
+                folder.children = [inside.id]
+                let today = SidebarItem.tab("https://\(name).example/today", title: "\(space.title) today", parent: space.todayContainerID)
+                document.items += [pinned, folder, inside, today]
+                for i in document.items.indices {
+                    if document.items[i].id == space.pinnedContainerID { document.items[i].children = [pinned.id, folder.id] }
+                    if document.items[i].id == space.todayContainerID { document.items[i].children = [today.id] }
+                }
+            }
+        }
+    }
+
+    private func lock(_ mac: Mac, open: Bool = false) -> MobileSpaceLock {
+        var lock = MobileSpaceLock()
+        lock.read(mac.document)
+        if open {
+            lock.go(to: .space(mac.secret), at: now)
+            lock.unlock(mac.secret, at: now)
+        }
+        return lock
+    }
+
     private func tab(_ name: String, space: UUID? = nil, incognito: Bool = false) -> MobileTab {
         MobileTab(url: "https://\(name).example/", title: name, lastActive: now, isIncognito: incognito, space: space)
     }
+
+    // MARK: When it locks
+
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func leavingCraLocksEverySpace() {
+        let mac = Mac()
+        var lock = lock(mac, open: true)
+        #expect(lock.locked.isEmpty)
+        lock.leaveApp()
+        #expect(lock.locked == [mac.secret])
+    }
+
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func anotherSpaceLocksItAtOnce() {
+        let mac = Mac()
+        var lock = lock(mac, open: true)
+        lock.go(to: .space(mac.secret), at: now)
+        #expect(lock.locked.isEmpty, "its own tabs, and the sheet on it, keep it open")
+        lock.go(to: .space(mac.work), at: now)
+        #expect(lock.locked == [mac.secret])
+    }
+
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func elsewhereItHasFifteenMinutes() {
+        let mac = Mac()
+        var lock = lock(mac, open: true)
+        #expect(lock.nextLock == nil, "nothing is due while it is on screen")
+        let later = now.addingTimeInterval(3600)
+        lock.go(to: .elsewhere, at: later)
+        #expect(lock.nextLock == later.addingTimeInterval(15 * 60), "counted from when it was left")
+        lock.lockAway(at: later.addingTimeInterval(15 * 60 - 1))
+        #expect(lock.locked.isEmpty)
+        // Back in time, the count starts over.
+        lock.go(to: .space(mac.secret), at: later.addingTimeInterval(15 * 60 - 1))
+        #expect(lock.locked.isEmpty && lock.nextLock == nil)
+        lock.go(to: .elsewhere, at: later.addingTimeInterval(3600))
+        // Back too late, with the timer late too: it asks.
+        lock.go(to: .space(mac.secret), at: later.addingTimeInterval(3600 + 15 * 60))
+        #expect(lock.locked == [mac.secret])
+    }
+
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func aLockFollowsTheMac() {
+        var mac = Mac()
+        var lock = lock(mac, open: true)
+        mac.document.spaces[1].locked = true
+        lock.read(mac.document)
+        #expect(lock.locked == [mac.work], "one added holds at once, and the open one stays open")
+        mac.document.spaces[0].locked = false
+        mac.document.spaces[1].locked = false
+        lock.read(mac.document)
+        #expect(lock.locked.isEmpty && lock.withLock.isEmpty)
+        mac.document.spaces[0].locked = true
+        lock.read(mac.document)
+        #expect(lock.locked == [mac.secret], "a lock taken off and put on again asks again")
+    }
+
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func onlyASpaceWithALockOpens() {
+        let mac = Mac()
+        var lock = lock(mac)
+        lock.unlock(mac.work, at: now)
+        mac.document.spaces.forEach { #expect(lock.locked.contains($0.id) == ($0.id == mac.secret)) }
+    }
+
+    // MARK: What is saved
 
     @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func aTabsSpaceIsSaved() throws {
         let space = UUID()

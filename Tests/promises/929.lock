@@ -1,5 +1,10 @@
+#929   Packages/CraCore/Tests/CraCoreTests/MobileSpaceLockTests.swift::aLockFollowsTheMac  2c11360d55b6
 #929   Packages/CraCore/Tests/CraCoreTests/MobileSpaceLockTests.swift::aTabsSpaceIsSaved  9be5293cf367
+#929   Packages/CraCore/Tests/CraCoreTests/MobileSpaceLockTests.swift::anotherSpaceLocksItAtOnce  e7125b93fd9c
+#929   Packages/CraCore/Tests/CraCoreTests/MobileSpaceLockTests.swift::elsewhereItHasFifteenMinutes  4812848b8a55
+#929   Packages/CraCore/Tests/CraCoreTests/MobileSpaceLockTests.swift::leavingCraLocksEverySpace  aad4bea31013
 #929   Packages/CraCore/Tests/CraCoreTests/MobileSpaceLockTests.swift::olderAndNewerTabFilesOpen  ab99935a0184
+#929   Packages/CraCore/Tests/CraCoreTests/MobileSpaceLockTests.swift::onlyASpaceWithALockOpens  2f340abf5afe
 #929   Tests/BrowserManagerLifecycleTests.swift::lockedSpacePagesCase  08d6c241435b
 #929   Tests/CommandBarIndexTests.swift::lockCommandsFollowTheSpace  2a7e862a988f
 #929   Tests/KeyBindingsTests.swift::lockSpaceKey  0499df7122bc
