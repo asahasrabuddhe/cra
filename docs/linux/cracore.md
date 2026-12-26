@@ -55,7 +55,7 @@ branch is a spike and not ready for upstream as it is.
 
 | Test file | Failing | Why, as far as the spike looked |
 |---|---|---|
-| `MCPAgentPresenceTests` | 1 test, 1,738 cases | Not looked into. |
+| `MCPAgentPresenceTests` | 1 test, 1,738 cases | `CGRect.intersects` is true on Linux for two rectangles that only touch (checked with a probe: a 10 pt square at 0 and one at x 10), and the test's expectations pass on the Mac, where it is false. Any CraCore layout that asks whether rectangles overlap can differ the same way. |
 | `CommandBarScoreTests` | 1 test, 163 cases | Not looked into. |
 | `ChromiumLocaleTests`, `AppLocalizationsTests` | 2 tests, 24 cases | Not looked into. Both pick a language from a preferred list. |
 | `L10nTests`, `LocalizedTextTests`, `DownloadRowTests` | 4 tests | They expect ages and counts in other languages. The Linux `RelativeDateTimeFormatter` writes English only, and plural forms skip `.stringsdict`. |
