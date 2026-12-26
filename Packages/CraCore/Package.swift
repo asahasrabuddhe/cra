@@ -10,7 +10,7 @@ let linuxTargets: [Target] = [
     .systemLibrary(name: "CZlib", pkgConfig: "zlib", providers: [.apt(["zlib1g-dev"])]),
 ]
 let linuxDependencies: [Target.Dependency] = ["CZlib"]
-// Test files that don't compile on Linux yet: docs/linux/cracore-tests.md says why for each.
+// Test files that don't compile on Linux yet: docs/linux/cracore.md says why for each.
 let linuxExcludedTests: [String] = [
     "BoostSparksTests.swift",
     "CommandBarTypeTests.swift",

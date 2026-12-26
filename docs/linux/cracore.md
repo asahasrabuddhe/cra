@@ -8,8 +8,8 @@ branch is a spike and not ready for upstream as it is.
 
 - **CraCore builds on Linux.** `scripts/linux/test-cracore.sh build` ends in "Build complete".
 - **Its tests run.** `scripts/linux/test-cracore.sh test` ran 6,822 tests in 1,048 suites. 16 test functions failed,
-  in 15 test files, with 1,953 recorded issues. 1,738 of the issues are one parameterized test
-  (`MCPAgentPresenceTests.aSplitTilesFaceKeepsClearOfEveryPanesIcon`) and 163 are another
+  in 15 test files, with 1,953 recorded issues. 1,738 of the issues are one test's loop
+  (`MCPAgentPresenceTests.aSplitTilesFaceKeepsClearOfEveryPanesIcon`) and 163 are another's
   (`CommandBarScoreTests.unicodeScoresAsStringsDo`).
 - **The Mac is as it was.** On the same branch `swift build --build-tests` passes on macOS and `swift test` runs
   7,242 tests with 7 issues, all in `AppIconGridTests` and `AppIconCatalogTests`. The same 7 show on the commit
@@ -55,8 +55,8 @@ branch is a spike and not ready for upstream as it is.
 
 | Test file | Failing | Why, as far as the spike looked |
 |---|---|---|
-| `MCPAgentPresenceTests` | 1 test, 1,738 cases | `CGRect.intersects` is true on Linux for two rectangles that only touch (checked with a probe: a 10 pt square at 0 and one at x 10), and the test's expectations pass on the Mac, where it is false. Any CraCore layout that asks whether rectangles overlap can differ the same way. |
-| `CommandBarScoreTests` | 1 test, 163 cases | Not looked into. |
+| `MCPAgentPresenceTests` | 1 test, 1,738 issues | `CGRect.intersects` is true on Linux for two rectangles that only touch (checked with a probe: a 10 pt square at 0 and one at x 10), and the test's expectations pass on the Mac, where it is false. Any CraCore layout that asks whether rectangles overlap can differ the same way. |
+| `CommandBarScoreTests` | 1 test, 163 issues | Not looked into. |
 | `ChromiumLocaleTests`, `AppLocalizationsTests` | 2 tests, 24 cases | Not looked into. Both pick a language from a preferred list. |
 | `L10nTests`, `LocalizedTextTests`, `DownloadRowTests` | 4 tests | They expect ages and counts in other languages. The Linux `RelativeDateTimeFormatter` writes English only, and plural forms skip `.stringsdict`. |
 | `MemberCardTiltTests` | 1 test | Not looked into. It checks a rectangle against a drawn one. |
