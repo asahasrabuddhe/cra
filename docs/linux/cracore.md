@@ -95,6 +95,7 @@ In an OrbStack machine (or any Ubuntu 24.04 or Arch box), from the checkout:
 
 ## Not done in this spike
 
-- Arch Linux: `setup-vm.sh` has a pacman branch that has not been run.
+- Arch Linux: `setup-vm.sh` has a pacman branch that has not been run. OrbStack could not make an Arch machine on
+  26 Dec (`orb create arch` stopped on an openssl and systemd package conflict).
 - A desktop in the machine: `scripts/linux/setup-desktop.sh` is written and has not been run.
 - The engine layer on Linux (a Chromium build with Cra's patches and a bare window): not started.

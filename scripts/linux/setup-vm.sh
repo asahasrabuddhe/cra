@@ -24,7 +24,10 @@ if ! command -v swift >/dev/null && [ ! -x "$HOME/.local/share/swiftly/bin/swift
   cd "$tmp"
   curl -fsSLO "https://download.swift.org/swiftly/linux/swiftly-$(uname -m).tar.gz"
   tar zxf "swiftly-$(uname -m).tar.gz"
-  ./swiftly init --quiet-shell-followup --assume-yes
+  # swiftly knows Ubuntu, Debian, Fedora and a few more. Anywhere else (Arch) it takes Ubuntu 24.04's toolchain.
+  platform=()
+  command -v apt-get >/dev/null || platform=(--platform ubuntu24.04)
+  ./swiftly init --quiet-shell-followup --assume-yes "${platform[@]}"
 fi
 
 # shellcheck disable=SC1091
