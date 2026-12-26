@@ -107,10 +107,38 @@ final class WebPage: NSObject, WKNavigationDelegate, WKUIDelegate, UIScrollViewD
             webView.evaluateJavaScript(darkWebsites ? MobileDarkWebsites.script : MobileDarkWebsites.offScript)
         }
     }
-    /// Its space is locked (Discussion #929).
-    var isLocked = false
+    /// Its space is locked (Discussion #929): video and sound pause and stay so until it opens, where what was paused stays
+    /// paused. A page in a call goes on until the call ends.
+    var isLocked = false {
+        didSet {
+            guard isLocked != oldValue else { return }
+            if isLocked {
+                quietUnlessInCall()
+            } else {
+                callWatch = []
+                webView.setAllMediaPlaybackSuspended(false)
+            }
+        }
+    }
+    private var callWatch: [NSKeyValueObservation] = []
     /// Puts the question the page has on screen away (`closeDialog`).
     var openDialog: (() -> Void)?
+
+    private func quietUnlessInCall() {
+        guard isLocked else { return }
+        guard webView.cameraCaptureState == .none, webView.microphoneCaptureState == .none else {
+            if callWatch.isEmpty {
+                callWatch = [webView.observe(\.cameraCaptureState) { [weak self] _, _ in self?.quietUnlessInCall() },
+                             webView.observe(\.microphoneCaptureState) { [weak self] _, _ in self?.quietUnlessInCall() }]
+            }
+            return
+        }
+        callWatch = []
+        webView.pauseAllMediaPlayback()
+        // Picture in Picture and full screen would go on showing it.
+        webView.closeAllMediaPresentations()
+        webView.setAllMediaPlaybackSuspended(true)
+    }
 
     /// The page showing is drawn dark by Dark Websites: the colours read from its style are drawn turned round
     /// (`MobileDarkWebsites.drawn`).
