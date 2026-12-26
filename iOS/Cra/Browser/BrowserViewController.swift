@@ -1301,6 +1301,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
 
     @objc func appDidBecomeActive() {
         liftPrivacyCover()
+        followMac(lookNow: true)
         BrowseForMe.model.refresh()
         takeSharedLinks()
         BlockLists.shared.refreshDue()
@@ -2767,6 +2768,8 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     /// A read of the Mac's sidebar, or a pin: the Pin tile's menu follows, and a link saved to a Space is pinned.
     @objc func syncedSidebarChanged() {
         if let mac = SyncedSidebar.mac?.document { changeSpaceLock { $0.read(mac) } }
+        followMac(lookNow: false)
+        spacesModel?.refresh()
         updateLockedPage()
         refreshMenu()
         takeSharedLinks()

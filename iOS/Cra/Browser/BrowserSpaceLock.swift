@@ -73,6 +73,12 @@ extension BrowserViewController {
 
     private func spaceName(_ id: UUID) -> String? { SyncedSidebar.mac?.document.spaces.first { $0.id == id }?.title }
 
+    /// The Mac's sidebar is looked at again while Cra is open, once the phone shows anything of a space.
+    func followMac(lookNow: Bool) {
+        guard SyncedSidebar.mac != nil || !spaceLock.withLock.isEmpty || (store.tabs + store.archived).contains(where: { $0.space != nil }) else { return }
+        SyncedSidebar.follow(lookNow: lookNow)
+    }
+
     // MARK: What it hides
 
     /// A space locked or opened: everything on screen that lists its tabs is drawn again.
@@ -166,6 +172,7 @@ extension BrowserViewController {
     func lockSpacesForBackground() {
         coverPrivateScreen()
         changeSpaceLock { $0.leaveApp() }
+        SyncedSidebar.stopFollowing()
     }
 }
 

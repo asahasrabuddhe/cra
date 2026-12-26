@@ -204,7 +204,12 @@ enum SyncedSidebar {
     /// Reads the Mac's Spaces ahead of the sheet's first opening, which then shows them at once
     /// (#556). Called as the tab row, which holds the Spaces button, comes up.
     static func readAhead() {
-        guard sheet.opening == nil, !readingAhead else { return }
+        if sheet.opening == nil { lookAgain() }
+    }
+
+    /// Reads the Mac's sidebar again without asking iCloud Drive to find it.
+    private static func lookAgain() {
+        guard !readingAhead else { return }
         readingAhead = true
         hasSpaces { _ in
             // Through CloudKit nothing comes by itself, as iCloud Drive's files do.
@@ -216,6 +221,16 @@ enum SyncedSidebar {
     }
 
     private static var readingAhead = false
+
+    private static var watch: SidebarWatch?
+
+    /// Reads the Mac's sidebar again whenever it changes while Cra is open, and now with `lookNow`.
+    static func follow(lookNow: Bool) {
+        if watch == nil { watch = SidebarWatch { lookAgain() } }
+        if lookNow { lookAgain() }
+    }
+
+    static func stopFollowing() { watch = nil }
 
     /// A made-up Mac sidebar for tests and screenshots: "Personal" with a pinned tab, a folder
     /// holding one, and a Today tab; and an empty "Play".
