@@ -29,3 +29,9 @@ cra://debug?key=t,17,1048576
 until-log cra://debug?browserWindows=web Cra browser windows web: .* tabs=\[\S*n=away\] .* commandBar=1
 cra://dismiss
 cra://debug?newTabOpens=commandBar
+# Reset all tabs in this Space is off, in the menu and as a command: the pinned tab stays where it is.
+cra://debug?menuPress=Tabs/Reset%20all%20tabs%20in%20this%20Space
+expect-log menu press Tabs/Reset all tabs in this Space: no enabled row
+cra://action/resetSpaceTabs
+wait 1
+until-log cra://debug?browserWindows=noreset Cra browser windows noreset: .* tabs=\[\S*n=away\]

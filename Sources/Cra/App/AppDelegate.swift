@@ -2795,7 +2795,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         // The menu bar's Tabs rows can act only when there is something to act on (CraCore TabsMenu, #622).
         if let id = item.representedObject as? String, item.menu === tabsMenu, let state = tabsMenuState(id) {
             if let title = state.title, item.title != title { item.title = title }
-            return state.enabled
+            return state.enabled && !waitsForUnlock(id)
         }
         // Behind the lock of a locked space nothing new would show (#929).
         if let id = item.representedObject as? String, waitsForUnlock(id) { return false }

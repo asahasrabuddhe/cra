@@ -53,8 +53,8 @@ public enum SpaceLockCommand {
         }
     }
 
-    /// What puts something in the space in front, or changes its profile: nothing of it would show behind the lock.
-    public static let waitForUnlock: Set<String> = ["newFolder", "newEasel", NewDocumentApp.commandID, "changeProfile"]
+    /// What puts something in the space in front, changes its profile or resets its tabs: nothing of it would show behind the lock.
+    public static let waitForUnlock: Set<String> = ["newFolder", "newEasel", NewDocumentApp.commandID, "changeProfile", "resetSpaceTabs"]
 
     /// Whether the command `id` is offered: neither in an Incognito or Blank Window (`standalone`), whose space takes no
     /// lock, and Remove Space Lock only with a lock to remove. A locked space takes nothing new (`waitForUnlock`).
