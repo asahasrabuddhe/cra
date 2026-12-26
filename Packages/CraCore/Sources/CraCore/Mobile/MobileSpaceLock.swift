@@ -13,7 +13,8 @@ public struct MobileSpaceLock: Equatable, Sendable {
     }
 
     private var session = SpaceLockSession()
-    /// The spaces with a lock, open or not, as the Mac's sidebar last said.
+    /// The spaces with a lock, open or not, as the Mac's sidebar last said. Kept in `tabs.json`, so their tabs are locked
+    /// from the first frame of a launch, before the sidebar has been read, or with iCloud signed out.
     public private(set) var withLock: Set<UUID>
 
     public init(withLock: Set<UUID> = []) { self.withLock = withLock }

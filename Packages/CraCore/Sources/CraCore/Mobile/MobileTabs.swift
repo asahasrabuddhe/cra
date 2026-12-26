@@ -81,6 +81,8 @@ public struct MobileTabsDocument: Codable, Equatable {
     public var selected: UUID?
     /// Newest first.
     public var archived: [MobileTab]
+    /// The Mac's spaces with a lock, as last read (`MobileSpaceLock.withLock`).
+    public var lockedSpaces: Set<UUID> = []
 
     public init(tabs: [MobileTab] = [], selected: UUID? = nil, archived: [MobileTab] = []) {
         self.tabs = tabs
@@ -88,13 +90,14 @@ public struct MobileTabsDocument: Codable, Equatable {
         self.archived = archived
     }
 
-    private enum CodingKeys: String, CodingKey { case tabs, selected, archived }
+    private enum CodingKeys: String, CodingKey { case tabs, selected, archived, lockedSpaces }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         tabs = try c.decodeIfPresent([MobileTab].self, forKey: .tabs) ?? []
         selected = try c.decodeIfPresent(UUID.self, forKey: .selected)
         archived = try c.decodeIfPresent([MobileTab].self, forKey: .archived) ?? []
+        lockedSpaces = (try? c.decodeIfPresent(Set<UUID>.self, forKey: .lockedSpaces)) ?? []
         if let selected, !tabs.contains(where: { $0.id == selected }) { self.selected = nil }
     }
 

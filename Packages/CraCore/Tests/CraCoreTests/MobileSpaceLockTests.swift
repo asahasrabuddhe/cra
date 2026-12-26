@@ -189,12 +189,14 @@ struct MobileSpaceLockTests {
 
     // MARK: What is saved
 
-    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func aTabsSpaceIsSaved() throws {
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func aTabsSpaceAndTheLocksAreSaved() throws {
         let space = UUID()
         var document = MobileTabsDocument(tabs: [tab("a", space: space), tab("b"), tab("c", space: space, incognito: true)])
         document.archive(document.tabs[0].id)
+        document.lockedSpaces = [space]
         let saved = try JSONDecoder().decode(MobileTabsDocument.self, from: JSONEncoder().encode(document.forDisk))
         #expect(saved.archived.map(\.space) == [space] && saved.tabs.map(\.space) == [nil])
+        #expect(MobileSpaceLock(withLock: saved.lockedSpaces).hides(saved.archived[0]), "locked before the Mac's sidebar is read")
         document.restore(document.archived[0].id, now: now)
         #expect(document.selectedTab?.space == space)
     }
@@ -204,9 +206,9 @@ struct MobileSpaceLockTests {
         let id = UUID().uuidString
         for extra in ["", #","space":5"#] {
             let tab = #"{"id":"\#(id)","url":"https://a.example/","lastActive":0\#(extra)}"#
-            let json = #"{"tabs":[\#(tab)],"archived":[]}"#
+            let json = #"{"tabs":[\#(tab)],"archived":[]\#(extra.isEmpty ? "" : #","lockedSpaces":"all""#)}"#
             let document = try JSONDecoder().decode(MobileTabsDocument.self, from: Data(json.utf8))
-            #expect(document.tabs.count == 1 && document.tabs[0].space == nil)
+            #expect(document.tabs.count == 1 && document.tabs[0].space == nil && document.lockedSpaces.isEmpty)
         }
     }
 
