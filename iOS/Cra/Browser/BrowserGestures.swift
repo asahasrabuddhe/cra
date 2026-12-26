@@ -746,6 +746,7 @@ extension BrowserViewController: UIGestureRecognizerDelegate {
         }
         self.voice = voice
         voiceIsIncognito = store.selected?.isIncognito ?? false
+        voiceSpace = nil
         voice.start()
     }
 
@@ -762,7 +763,7 @@ extension BrowserViewController: UIGestureRecognizerDelegate {
         guard searching, !heard.isEmpty else { return }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         incognitoSearch = voiceIsIncognito
-        open(searchDestination(heard))
+        open(searchDestination(heard), from: voiceSpace)
     }
 
     // MARK: Holding the up arrow

@@ -83,13 +83,15 @@ final class PopupOwner: WebPageDelegate {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("cra-popup-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
         let store = TabStore(directory: directory, now: { Date(timeIntervalSinceReferenceDate: 42) })
-        let sourceTab = store.open(url: "https://source.example/")
+        let space = UUID()
+        let sourceTab = store.open(url: "https://source.example/", space: space)
         let source = store.page(for: sourceTab)
         let selectedPrivate = store.open(url: "https://private.example/", incognito: true)
         let request = URLRequest(url: URL(string: "https://source.example/popup")!)
         let popup = store.openPopup(configuration: WKWebViewConfiguration(), request: request, from: source)!
         check(store.selected?.id == popup.tabID && store.selected?.isIncognito == false,
               "a popup inherits its actual source, not a different selected private tab")
+        check(store.selected?.space == space, "a popup is of the Mac's space its source came from, and locks with it (#929)")
         check(store.tabs.contains { $0.id == selectedPrivate.id }, "an unrelated private tab left stays open until it is closed")
         check(store.existingPage(popup.tabID) === popup && popup.opener === source,
               "the returned popup and its source remain the store's live pages")

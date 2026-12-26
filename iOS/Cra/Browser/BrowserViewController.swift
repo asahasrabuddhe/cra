@@ -364,6 +364,8 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     var voiceOverlay: VoiceOverlayView?
     /// Whether what is heard opens incognito: the tab's state, or the search sheet's when the mic there started it.
     var voiceIsIncognito = false
+    /// The space whose New Tab the voice search started from.
+    var voiceSpace: UUID?
     // Reader and Summarize (BrowserReading.swift).
     var readerView: ReaderView?
     var summaryHost: UIViewController?
@@ -624,7 +626,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
             let query = MobileBrowseForMe.query(fromSelection: text)
             guard !query.isEmpty else { return }
             self.incognitoSearch = self.store.tabs.first { $0.id == page.tabID }?.isIncognito ?? false
-            self.open(MobileBrowseForMe.tabAddress(query: query))
+            self.open(MobileBrowseForMe.tabAddress(query: query), from: self.space(of: page))
         }
     }
 
@@ -1566,7 +1568,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
 
     func searchSheet(_ sheet: SearchSheet, didPick row: MobileSuggestions.Row) {
         noteSearched()
-        go(MobileSuggestions.destination(for: row, engine: settings.value.search, browsesForMe: searchesWithBrowseForMe))
+        go(MobileSuggestions.destination(for: row, engine: settings.value.search, browsesForMe: searchesWithBrowseForMe), from: row.space)
     }
 
     func searchSheet(_ sheet: SearchSheet, didPickRecentTab row: MobileRecentTabs.Row) {
@@ -1580,7 +1582,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
             setSearching(false)
             refreshTabStack()
         case .mac:
-            go(row.url)
+            go(row.url, from: row.space)
         }
     }
 
@@ -1612,10 +1614,11 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
 
     /// Where the sheet's choice loads: in the page on screen when its address is being edited
     /// (`MobileAddressEdit`), otherwise in a new tab, as + does. The sheet rises and fades out as it goes.
-    func go(_ address: String) {
+    /// `space`: the Mac's space the choice is from.
+    func go(_ address: String, from space: UUID? = nil) {
         leaveSheetRising()
         guard sheetLoadsInShownTab, let page = shownPage else {
-            open(address)
+            open(address, from: space)
             // A new page has nothing to show until it draws. Browse for Me puts up its own loading at once.
             if MobileBrowseForMe.query(fromTabAddress: address) == nil, let page = shownPage { coverUntilDrawn(page) }
             return
@@ -1746,10 +1749,11 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     }
 
     func searchSheetDidAskForVoice(_ sheet: SearchSheet) {
-        let incognito = incognitoSearch
+        let incognito = incognitoSearch, space = spaceTabs.newTabSpace
         setSearching(false)
         beginVoiceSearch(handsFree: true)
         voiceIsIncognito = incognito
+        voiceSpace = space
     }
 
     /// The bar's incognito follows the tab on screen, not an incognito search that was closed.
@@ -1772,10 +1776,11 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
 
     // MARK: Tabs and pages
 
-    /// Opens an address in a new tab and shows it.
-    func open(_ address: String) {
+    /// Opens an address in a new tab and shows it. `space`: the Mac's space it was opened from, or the page it was opened
+    /// from was, else the one whose New Tab started the search.
+    func open(_ address: String, from space: UUID? = nil) {
         captureSnapshot()
-        let tab = store.open(url: address, incognito: incognitoSearch)
+        let tab = store.open(url: address, incognito: incognitoSearch, space: space ?? (isSearching ? spaceTabs.newTabSpace : nil))
         // The tab a Space's New Tab searched for is that Space's.
         if isSearching { spaceTabs.searchOpened(tab.id, incognito: tab.isIncognito) }
         show(tab)
@@ -2289,7 +2294,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
             guard let self else { return }
             self.dismiss(animated: true)
             self.incognitoSearch = false
-            self.open(address)
+            self.open(address, from: space)
             if let tab = self.store.selected { self.spaceTabs.opened(tab.id, from: space, page: address) }
         }
         model.newTab = { [weak self] space in
@@ -3027,19 +3032,19 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     /// "Open in Incognito" (#572): a new private tab with the link, shown.
     func webPage(_ page: WebPage, openInIncognito url: URL) {
         incognitoSearch = true
-        open(url.absoluteString)
+        open(url.absoluteString, from: space(of: page))
     }
 
     func webPage(_ page: WebPage, openInNewTab url: URL) {
         incognitoSearch = store.tabs.first(where: { $0.id == page.tabID })?.isIncognito ?? false
-        open(url.absoluteString)
+        open(url.absoluteString, from: space(of: page))
     }
 
     /// Arc Search's "Open in Background Tab": the link loads in a tab at the end of the row and
     /// the page stays on screen. From a private page it is private, and waits unseen in the
     /// private session (`MobileTabsDocument.addInBackground`).
     func webPage(_ page: WebPage, openInBackground url: URL) {
-        let tab = store.addInBackground(url: url.absoluteString, incognito: page.isIncognito)
+        let tab = store.addInBackground(url: url.absoluteString, incognito: page.isIncognito, space: space(of: page))
         let background = self.page(for: tab)
         // Its title and icon reach the row while it loads off screen.
         background.delegate = self

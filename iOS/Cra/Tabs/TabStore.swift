@@ -43,8 +43,8 @@ final class TabStore {
     // MARK: Changes
 
     @discardableResult
-    func open(url: String, incognito: Bool = false) -> MobileTab {
-        let tab = MobileTab(url: url, lastActive: now(), isIncognito: incognito)
+    func open(url: String, incognito: Bool = false, space: UUID? = nil) -> MobileTab {
+        let tab = MobileTab(url: url, lastActive: now(), isIncognito: incognito, space: space)
         document.open(tab)
         changed()
         return tab
@@ -58,8 +58,8 @@ final class TabStore {
 
     /// "Open in Background Tab": a tab at the end of the row, not shown, an incognito one too
     /// (`MobileTabsDocument.addInBackground`).
-    func addInBackground(url: String, incognito: Bool) -> MobileTab {
-        let tab = MobileTab(url: url, lastActive: now(), isIncognito: incognito)
+    func addInBackground(url: String, incognito: Bool, space: UUID? = nil) -> MobileTab {
+        let tab = MobileTab(url: url, lastActive: now(), isIncognito: incognito, space: space)
         document.addInBackground(tab)
         changed()
         return tab
@@ -194,7 +194,8 @@ final class TabStore {
     func openPopup(configuration: WKWebViewConfiguration, request: URLRequest, from source: WebPage) -> WebPage? {
         guard pages[source.tabID] === source,
               let origin = document.tabs.first(where: { $0.id == source.tabID }) else { return nil }
-        let tab = MobileTab(url: request.url?.absoluteString ?? "about:blank", lastActive: now(), isIncognito: origin.isIncognito)
+        let tab = MobileTab(url: request.url?.absoluteString ?? "about:blank", lastActive: now(), isIncognito: origin.isIncognito,
+                            space: origin.space)
         let page = WebPage(tab: tab, configuration: configuration, opener: source)
         pages[tab.id] = page
         document.open(tab)
