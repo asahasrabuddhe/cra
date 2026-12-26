@@ -23,3 +23,14 @@
 #929   Tests/StoreTests.swift::lockedSpaceKeepsClosedTabsHidden  64a4525b0b40
 #929   Tests/StoreTests.swift::lockedSpaceLocksAgain  61c5c0a369db
 #929   Tests/StoreTests.swift::spaceLockIsKept  66e2c278eecb
+#929   iOS/CraUITests/SpaceLockTests.swift::testALockChangedOnTheMacIsFollowedWhileCraIsOpen  6dbb802b5d46
+#929   iOS/CraUITests/SpaceLockTests.swift::testALockedSpaceShowsUnlockInPlaceOfItsTabs  3a22ad595e68
+#929   iOS/CraUITests/SpaceLockTests.swift::testATabFromTheSpaceIsLockedAfterARelaunch  ec0ff3019955
+#929   iOS/CraUITests/SpaceLockTests.swift::testATabFromTheSpaceLocksWithIt  8fd09d9aacba
+#929   iOS/CraUITests/SpaceLockTests.swift::testATabOpenedFromTheSpacesPageLocksToo  28c595b6ac39
+#929   iOS/CraUITests/SpaceLockTests.swift::testAnotherSpaceLocksTheOpenOne  1aff30664c93
+#929   iOS/CraUITests/SpaceLockTests.swift::testSearchLeavesALockedSpacesTabsOut  f1caee7a2134
+#929   iOS/CraUITests/SpaceLockTests.swift::testSoundPausesWhenTheSpaceLocks  d740a0d5a7c2
+#929   iOS/CraUITests/SpaceLockTests.swift::testTheAppSwitcherIsCoveredOverALockedSpace  62942f66494a
+#929   iOS/CraUITests/SpaceLockTests.swift::testTheSpaceLocksAfterFifteenMinutesElsewhere  fccc6a9c38f7
+#929   iOS/CraUITests/SpaceLockTests.swift::testWithoutAPasscodeUnlockJustOpens  0f186f3ad73e

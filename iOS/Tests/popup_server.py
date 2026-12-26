@@ -219,6 +219,21 @@ function ask() {
             # A link to another site: this server under its other name, localhost.
             self.page('<meta name="viewport" content="width=device-width"><title>Row Page</title><h1>Row Page</h1>'
                       f'<p><a href="http://localhost:{self.server.server_port}/plain" style="font-size:40px">Another site</a></p>')
+        elif url.path == '/sound':
+            # A minute of quiet sound with Play, saying which it is: a space that locks pauses it (#929).
+            self.page('''<meta name="viewport" content="width=device-width"><title>Sound</title><h1>Sound</h1>
+<button style="font-size:40px" onclick="play()">Play</button><p id="state">quiet</p>
+<script>
+const rate = 8000, bytes = new DataView(new ArrayBuffer(44 + rate * 60)), sound = new Audio();
+const put = (at, text) => [...text].forEach((c, i) => bytes.setUint8(at + i, c.charCodeAt(0)));
+put(0, 'RIFF'); bytes.setUint32(4, 36 + rate * 60, true); put(8, 'WAVEfmt '); bytes.setUint32(16, 16, true);
+bytes.setUint16(20, 1, true); bytes.setUint16(22, 1, true); bytes.setUint32(24, rate, true); bytes.setUint32(28, rate, true);
+bytes.setUint16(32, 1, true); bytes.setUint16(34, 8, true); put(36, 'data'); bytes.setUint32(40, rate * 60, true);
+for (let i = 0; i < rate * 60; i++) bytes.setUint8(44 + i, 128 + Math.sin(i / 3) * 4);
+sound.src = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+for (const name of ['playing', 'pause']) sound.addEventListener(name, () => state.textContent = name == 'pause' ? 'paused' : name);
+function play() { sound.play(); }
+</script>''')
         elif url.path == '/plain':
             # A plain-http page (PlainHTTPTests), opened by a domain name: iOS's App Transport
             # Security lets IP addresses and plain `localhost` through, but not `cra.localhost`.
