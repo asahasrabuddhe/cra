@@ -108,6 +108,7 @@ struct MobileSpaceLockTests {
         var lock = lock(mac)
         lock.unlock(mac.work, at: now)
         mac.document.spaces.forEach { #expect(lock.locked.contains($0.id) == ($0.id == mac.secret)) }
+        #expect(!lock.covers(spaces: [], row: [], searching: true))
     }
 
     // MARK: What it hides
@@ -171,6 +172,19 @@ struct MobileSpaceLockTests {
         #expect(lock.sheetOpens(on: tab("a", space: mac.secret)) == mac.secret)
         #expect(lock.sheetOpens(on: tab("b", space: mac.work)) == nil)
         #expect(lock.sheetOpens(on: nil) == nil)
+    }
+
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func theAppSwitcherIsCoveredOverIt() {
+        let mac = Mac()
+        let secret = tab("secret", space: mac.secret), work = tab("work", space: mac.work)
+        for lock in [lock(mac), lock(mac, open: true)] {
+            #expect(lock.covers(spaces: [mac.secret], row: [], searching: false))
+            #expect(!lock.covers(spaces: [mac.work], row: [], searching: false))
+            #expect(lock.covers(spaces: [mac.work], row: [work, secret], searching: false))
+            #expect(!lock.covers(spaces: [], row: [work], searching: false))
+        }
+        #expect(lock(mac, open: true).covers(spaces: [], row: [], searching: true), "the search lists its tabs")
+        #expect(!lock(mac).covers(spaces: [], row: [], searching: true))
     }
 
     // MARK: What is saved

@@ -81,4 +81,11 @@ public struct MobileSpaceLock: Equatable, Sendable {
     /// The space the Spaces sheet opens on for the tab on screen, so that opening the sheet doesn't lock it. Nil, the
     /// sheet's own choice, for a tab from a space without a lock.
     public func sheetOpens(on tab: MobileTab?) -> UUID? { tab.flatMap(ownSpace(of:)) }
+
+    /// Whether the window is covered for the app switcher, as for a private tab (`MobilePrivacyCover`): `spaces` are the
+    /// ones on screen, in the Spaces sheet or as the page's; `row` the tab switcher's tabs while it is up; `searching`, the
+    /// search lists an open space's tabs.
+    public func covers(spaces: [UUID], row: [MobileTab], searching: Bool) -> Bool {
+        spaces.contains(where: withLock.contains) || row.contains { ownSpace(of: $0) != nil } || (searching && !session.open.isEmpty)
+    }
 }
