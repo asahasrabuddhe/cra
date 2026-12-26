@@ -561,7 +561,7 @@ extension BrowserViewController {
     /// card grows into the page, as the tab row's live pages can. A page Browse for Me's loading covers or would cover
     /// comes in as its picture alone.
     private func putLivePageInCard(_ stage: PageSwipeStage) {
-        guard let tab = stage.tab else { return }
+        guard let tab = stage.tab, !spaceLock.hides(tab) else { return }
         let existing = store.existingPage(tab.id)
         let growth = MobileTabCarousel.growth(pageInMemory: existing != nil, hasAddress: existing?.webView.url != nil,
                                               covered: browseLoadingCovers(tab.id) || browseWouldStart(for: tab))

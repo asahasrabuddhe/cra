@@ -107,6 +107,11 @@ final class WebPage: NSObject, WKNavigationDelegate, WKUIDelegate, UIScrollViewD
             webView.evaluateJavaScript(darkWebsites ? MobileDarkWebsites.script : MobileDarkWebsites.offScript)
         }
     }
+    /// Its space is locked (Discussion #929).
+    var isLocked = false
+    /// Puts the question the page has on screen away (`closeDialog`).
+    var openDialog: (() -> Void)?
+
     /// The page showing is drawn dark by Dark Websites: the colours read from its style are drawn turned round
     /// (`MobileDarkWebsites.drawn`).
     private(set) var isDrawnDark = false

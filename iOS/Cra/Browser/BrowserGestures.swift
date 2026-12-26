@@ -56,7 +56,7 @@ extension BrowserViewController: UIGestureRecognizerDelegate {
             return !isSearching && switcher == nil && shownPage != nil && sideRail == nil
                 && (abs(velocity.x) > abs(velocity.y) || velocity.y < 0)
         case Name.page:
-            guard !isSearching, switcher == nil, menuHost == nil, let page = shownPage else { return false }
+            guard !isSearching, switcher == nil, menuHost == nil, !shownPageIsLocked, let page = shownPage else { return false }
             let mode = settings.value.options(for: page.webView.url?.host).swipeToNavigate
             return MobileSwipe.pageSwipeStarts(at: pan.location(in: view).x - pan.translation(in: view).x, width: view.bounds.width,
                                                mode: mode, touches: pan.numberOfTouches, velocity: velocity,

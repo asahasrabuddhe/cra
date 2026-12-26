@@ -126,9 +126,12 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     /// The glowing line along the bar's top edge while the page on screen loads.
     let loadingLine = LoadingLineView()
     var switcher: TabSwitcherView? { didSet { if (switcher == nil) != (oldValue == nil) { noteSpaceOnScreen() } } }
+    /// Unlock in place of the page of a locked space (`BrowserSpaceLock`).
+    let lockedPage = LockedPageView()
     var spaceLockTimer: Timer?
-    /// The Spaces sheet while it is up.
+    /// The Spaces sheet while it is up, and the Site Settings sheet, which names the page's site.
     weak var spacesModel: SpacesModel?
+    weak var siteSettingsSheet: UIViewController?
     /// The tab button's cards on their way to the tab row or back.
     var tabStackFlight: TabStackFlight?
     /// A tab's page put in the window under the tab row as a finger comes down on its card
@@ -781,6 +784,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
 
     /// The band's colour for a page, as hex: its loader, theme-color or background.
     private func bandFill(for page: WebPage, over: String? = nil) -> String? {
+        if page.isLocked, !page.isIncognito { return Palette.hex(LockedPageView.fill, traits: traitCollection) }
         let theme = Palette.hex(page.webView.themeColor, traits: traitCollection)
         return MobileStatusBand.fill(themeColor: page.isDrawnDark ? theme.flatMap(MobileDarkWebsites.drawn) : theme,
                                      underPage: Palette.hex(page.webView.underPageBackgroundColor, traits: traitCollection),
@@ -1799,6 +1803,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
         page.siteOptions = { [weak self] host in self?.settings.value.options(for: host) ?? MobileSiteOptions() }
         page.appLinks = { [weak self] in self?.settings.value.openAppLinksIn ?? .nativeApp }
         page.darkWebsites = settings.value.darkWebsites
+        page.isLocked = spaceLock.hides(tab)
         return page
     }
 
@@ -1810,7 +1815,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     /// Starts a page with nothing in it yet on its tab's content: Browse for Me's answer, where
     /// the tab was (#656), or its address.
     func startContent(of page: WebPage, for tab: MobileTab) {
-        guard page.webView.url == nil, !page.isBrowsing, !page.webKitOwnsInitialNavigation else { return }
+        guard page.webView.url == nil, !page.isBrowsing, !page.webKitOwnsInitialNavigation, !page.isLocked else { return }
         page.restoresAtTop = false
         if let request = MobileBrowseForMe.request(fromTabAddress: tab.url) {
             browse(for: request, in: page)
@@ -1829,6 +1834,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     /// asking must not make the page: the tab row asks about every tab in it.
     func bandColour(for tab: MobileTab) -> UIColor? {
         if tab.isIncognito { return Palette.incognitoBar }
+        if spaceLock.hides(tab) { return LockedPageView.fill }
         let picture = store.snapshot(tab.id)
         guard let page = store.existingPage(tab.id) else { return picture?.topBandColor() }
         let fill = MobileStatusBand.tabFill(pageFill: bandFill(for: page),
@@ -1864,7 +1870,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
         // and the page's view runs on under the bar where WebKit can lay it out clear of it.
         layoutPageView(page)
         // A page riding in a swipe's card stays there until the card has become the page.
-        if !ridesInSwipeCard(page) { pageContainer.insertSubview(page.webView, belowSubview: pageDim) }
+        if !ridesInSwipeCard(page), !page.isLocked { pageContainer.insertSubview(page.webView, belowSubview: pageDim) }
         page.restoresAtTop = false
         startContent(of: page, for: tab)
         if let browseLoading {
@@ -1872,6 +1878,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
             pageContainer.insertSubview(browseLoading, belowSubview: pageDim)
         }
         updateBrowseToggle()
+        updateLockedPage()
         noteSpaceOnScreen()
         pageShownAt = CACurrentMediaTime()
     }
@@ -2436,6 +2443,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
         let sheet: UIViewController
         if startingAtSite {
             sheet = UIHostingController(rootView: SiteSettingsView(model: model))
+            siteSettingsSheet = sheet
             // Arc Search's Site Settings stops 465 pt up, leaving the page menu's capsule in view above it.
             sheet.sheetPresentationController?.detents = [.custom { _ in 465 }, .large()]
         } else {
@@ -2455,10 +2463,10 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
 
     // MARK: Handoff
 
-    /// Offers the page on screen to the user's other devices. Never an incognito page.
+    /// Offers the page on screen to the user's other devices. Never an incognito page, nor one whose space is locked.
     func offerHandoff(for page: WebPage) {
         let incognito = store.tabs.first { $0.id == page.tabID }?.isIncognito ?? false
-        guard !incognito, let url = page.webView.url, url.scheme == "https" || url.scheme == "http" else {
+        guard !incognito, !page.isLocked, let url = page.webView.url, url.scheme == "https" || url.scheme == "http" else {
             userActivity?.invalidate()
             userActivity = nil
             return
@@ -2551,7 +2559,8 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     // MARK: Page menu
 
     @objc func showMenu() {
-        guard let page = shownPage, menuHost == nil, !isSearching else { return }
+        // Everything in the menu is about the page: a locked one is opened first.
+        guard let page = shownPage, menuHost == nil, !isSearching, !unlockShownPage() else { return }
         dropBlockTip()
         let menu = PageMenuView(state: menuState(for: page))
         menu.delegate = self
@@ -2659,7 +2668,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
 
     /// The page's address as it is handed out: without tracking parameters.
     var shareableAddress: String? {
-        shownPage?.webView.url.map { CleanURL.withoutTrackers($0.absoluteString) }
+        shownPageIsLocked ? nil : shownPage?.webView.url.map { CleanURL.withoutTrackers($0.absoluteString) }
     }
 
     /// What the page's share sheet hands iOS: its address, and for a web page the page itself, so iOS offers Add to
@@ -2756,6 +2765,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     /// A read of the Mac's sidebar, or a pin: the Pin tile's menu follows, and a link saved to a Space is pinned.
     @objc func syncedSidebarChanged() {
         if let mac = SyncedSidebar.mac?.document { changeSpaceLock { $0.read(mac) } }
+        updateLockedPage()
         refreshMenu()
         takeSharedLinks()
     }

@@ -2,12 +2,15 @@ import CraCore
 import UIKit
 
 /// The Mac's locked spaces on the phone (Discussion #929, not in Arc Search): `MobileSpaceLock` decides, this puts it on
-/// screen.
+/// screen. While a space is locked its tabs show Unlock in place of their pages, and their pages are out of the window.
 extension BrowserViewController {
     var spaceLock: MobileSpaceLock { store.spaceLock }
 
     /// The tab on screen, as the store has it.
     private var shownTab: MobileTab? { shownPage.flatMap { page in store.tabs.first { $0.id == page.tabID } } }
+
+    /// Unlock stands in place of the page on screen.
+    var shownPageIsLocked: Bool { shownTab.map(spaceLock.hides) ?? false }
 
     /// The Mac's space `page`'s tab came from, which a tab opened from it takes on.
     func space(of page: WebPage) -> UUID? { store.tabs.first { $0.id == page.tabID }?.space }
@@ -54,13 +57,79 @@ extension BrowserViewController {
         }
     }
 
+    /// The Unlock of the page on screen; false when it isn't locked.
+    @discardableResult
+    func unlockShownPage() -> Bool {
+        guard shownPageIsLocked, let space = shownTab?.space else { return false }
+        unlockSpace(space)
+        return true
+    }
+
     private func spaceName(_ id: UUID) -> String? { SyncedSidebar.mac?.document.spaces.first { $0.id == id }?.title }
 
-    /// A space locked or opened: what is on screen is drawn again.
+    // MARK: What it hides
+
+    /// A space locked or opened: everything on screen that lists its tabs is drawn again.
     private func spaceLockChanged() {
+        if shownPageIsLocked { closeWhatShowsThePage() }
+        // An export's text, or a page's address, goes with the lock.
+        dismissSheet { $0 is UIActivityViewController }
+        for page in store.loadedPages {
+            page.isLocked = store.tabs.first { $0.id == page.tabID }.map(spaceLock.hides) ?? false
+        }
+        updateLockedPage()
         refreshTabStack(animated: false)
         spacesModel?.refresh()
         refreshMenu()
+    }
+
+    /// Puts Unlock in place of the page on screen while its space is locked, and the page back once it is open. The page
+    /// leaves the window: it can't be read, tapped, found in, or ask anything.
+    func updateLockedPage() {
+        guard let page = shownPage, let tab = shownTab else { return lockedPage.removeFromSuperview() }
+        if spaceLock.hides(tab) {
+            page.webView.findInteraction?.dismissFindNavigator()
+            page.webView.endEditing(true)
+            page.webView.removeFromSuperview()
+            lockedPage.show(space: tab.space.flatMap(spaceName))
+            lockedPage.unlock = { [weak self] in self?.unlockShownPage() }
+            lockedPage.frame = pageContainer.bounds
+            lockedPage.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            pageContainer.insertSubview(lockedPage, belowSubview: pageDim)
+        } else {
+            guard lockedPage.superview != nil else { return }
+            lockedPage.removeFromSuperview()
+            if !ridesInSwipeCard(page), page.webView.superview !== pageContainer {
+                layoutPageView(page)
+                pageContainer.insertSubview(page.webView, belowSubview: browseLoading?.superview === pageContainer ? browseLoading! : pageDim)
+            }
+            startContent(of: page, for: tab)
+        }
+        updateStatusBand()
+        updateBrowseToggle()
+        offerHandoff(for: page)
+    }
+
+    /// What lies over the page and shows something of it.
+    private func closeWhatShowsThePage() {
+        shownPage?.closeDialog()
+        LinkMenuView.dropShown()
+        closeReader()
+        closeSummary()
+        menuHost?.dismiss(animated: false)
+        endPageSwipe()
+        liftCover()
+        dropBlockerNotices()
+        if isSearching, editsShownTab { setSearching(false) }
+        dismissSheet { $0 === siteSettingsSheet }
+    }
+
+    private func dismissSheet(_ matches: (UIViewController) -> Bool) {
+        var next = presentedViewController
+        while let sheet = next {
+            if matches(sheet) { sheet.presentingViewController?.dismiss(animated: false); return }
+            next = sheet.presentedViewController
+        }
     }
 
     /// Cra went to the background: every space locks.

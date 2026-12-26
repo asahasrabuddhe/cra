@@ -11,6 +11,22 @@ extension WebPage: WKDownloadDelegate, UIGestureRecognizerDelegate {
         return top
     }
 
+    /// Shows one of the page's questions; `cancel` answers it when its space locks under it (`closeDialog`).
+    private func present(_ alert: UIAlertController, from presenter: UIViewController, cancel: @escaping () -> Void) {
+        openDialog = { [weak alert] in
+            guard let alert, let shower = alert.presentingViewController, !alert.isBeingDismissed else { return }
+            shower.dismiss(animated: false)
+            cancel()
+        }
+        presenter.present(alert, animated: true)
+    }
+
+    /// Puts the page's question away, answered as Cancel does: it names the site.
+    func closeDialog() {
+        openDialog?()
+        openDialog = nil
+    }
+
     private var pageName: String {
         webView.url?.host.map(MobileSettings.siteKey) ?? L10n.tr("This page")
     }
@@ -22,7 +38,7 @@ extension WebPage: WKDownloadDelegate, UIGestureRecognizerDelegate {
         guard let presenter else { return completionHandler() }
         let alert = UIAlertController(title: pageName, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: L10n.tr("OK"), style: .default) { _ in completionHandler() })
-        presenter.present(alert, animated: true)
+        present(alert, from: presenter) { completionHandler() }
     }
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo,
@@ -31,7 +47,7 @@ extension WebPage: WKDownloadDelegate, UIGestureRecognizerDelegate {
         let alert = UIAlertController(title: pageName, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: L10n.tr("Cancel"), style: .cancel) { _ in completionHandler(false) })
         alert.addAction(UIAlertAction(title: L10n.tr("OK"), style: .default) { _ in completionHandler(true) })
-        presenter.present(alert, animated: true)
+        present(alert, from: presenter) { completionHandler(false) }
     }
 
     func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?,
@@ -41,7 +57,7 @@ extension WebPage: WKDownloadDelegate, UIGestureRecognizerDelegate {
         alert.addTextField { $0.text = defaultText }
         alert.addAction(UIAlertAction(title: L10n.tr("Cancel"), style: .cancel) { _ in completionHandler(nil) })
         alert.addAction(UIAlertAction(title: L10n.tr("OK"), style: .default) { _ in completionHandler(alert.textFields?.first?.text ?? "") })
-        presenter.present(alert, animated: true)
+        present(alert, from: presenter) { completionHandler(nil) }
     }
 
     // MARK: Sign-in prompts and certificates
@@ -66,7 +82,7 @@ extension WebPage: WKDownloadDelegate, UIGestureRecognizerDelegate {
                 let credential = URLCredential(user: alert.textFields?[0].text ?? "", password: alert.textFields?[1].text ?? "", persistence: .forSession)
                 completionHandler(.useCredential, credential)
             })
-            presenter.present(alert, animated: true)
+            present(alert, from: presenter) { completionHandler(.cancelAuthenticationChallenge, nil) }
         default:
             completionHandler(.performDefaultHandling, nil)
         }
@@ -122,7 +138,7 @@ extension WebPage: WKDownloadDelegate, UIGestureRecognizerDelegate {
         let alert = UIAlertController(title: MobileExternalLinks.question(app: app), message: nil, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: MobileExternalLinks.cancelButton, style: .cancel))
         alert.addAction(UIAlertAction(title: MobileExternalLinks.openButton, style: .default) { [weak self] _ in self?.openInApp(url) })
-        presenter.present(alert, animated: true)
+        present(alert, from: presenter) {}
     }
 
     /// A page whose certificate can't be verified: say so, and let the user go on if they insist
@@ -136,7 +152,7 @@ extension WebPage: WKDownloadDelegate, UIGestureRecognizerDelegate {
             self?.certificateExceptions.allow(host)
             self?.webView.load(URLRequest(url: url))
         })
-        presenter.present(alert, animated: true)
+        present(alert, from: presenter) {}
         return true
     }
 
