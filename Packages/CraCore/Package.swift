@@ -10,9 +10,29 @@ let linuxTargets: [Target] = [
     .systemLibrary(name: "CZlib", pkgConfig: "zlib", providers: [.apt(["zlib1g-dev"])]),
 ]
 let linuxDependencies: [Target.Dependency] = ["CZlib"]
+// Test files that don't compile on Linux yet: docs/linux/cracore-tests.md says why for each.
+let linuxExcludedTests: [String] = [
+    "BoostSparksTests.swift",
+    "CommandBarTypeTests.swift",
+    "DateComparisonTests.swift",
+    "DirectoryEntryTests.swift",
+    "LibraryRailIconsTests.swift",
+    "LittleWindowRaiseTests.swift",
+    "MCPBlockerTests.swift",
+    "MCPSnapshotDiffTests.swift",
+    "MCPSnapshotTests.swift",
+    "LiveFolderPluginArchiveTests.swift",
+    "MobileAppIconAssetsTests.swift",
+    "MobilePullHapticsTests.swift",
+    "ShortcutsSmileyTests.swift",
+    "SiteControlCenterMotionTests.swift",
+    "SiteControlsGlyphTests.swift",
+    "StandardNetworkRulesTests.swift",
+]
 #else
 let linuxTargets: [Target] = []
 let linuxDependencies: [Target.Dependency] = []
+let linuxExcludedTests: [String] = []
 #endif
 
 let package = Package(
@@ -23,7 +43,8 @@ let package = Package(
     ],
     targets: [
         .target(name: "CraCore", dependencies: linuxDependencies),
-        .testTarget(name: "CraCoreTests", dependencies: ["CraCore"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "CraCoreTests", dependencies: ["CraCore"], exclude: linuxExcludedTests,
+                    resources: [.copy("Fixtures")]),
     ] + linuxTargets,
     swiftLanguageVersions: [.v5]
 )

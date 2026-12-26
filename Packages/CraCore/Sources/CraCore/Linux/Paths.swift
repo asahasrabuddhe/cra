@@ -1,6 +1,8 @@
 #if !canImport(CoreGraphics)
 import Foundation
 
+public enum CGPathFillRule: Sendable { case winding, evenOdd }
+
 /// `CGPath` and `CGMutablePath` for systems without CoreGraphics: the calls CraCore's layout code makes, kept as a list
 /// of segments. Arcs become cubic curves, as CoreGraphics stores them. Stroking a path into an outline and combining
 /// paths (`copy(strokingWithWidth:)`, `union`) aren't here: the two places that need them are Mac-only for now.
@@ -63,6 +65,51 @@ public class CGPath: Equatable, @unchecked Sendable {
 
     /// Both outlines in one path: filled nonzero, that draws their union when both run the same way round.
     public func union(_ other: CGPath) -> CGPath { CGPath(segments: segments + other.segments) }
+
+    /// Whether `point` is inside the filled path, curves followed as short lines.
+    public func contains(_ point: CGPoint, using rule: CGPathFillRule = .winding,
+                         transform: CGAffineTransform = .identity) -> Bool {
+        let target = point.applying(transform)
+        var winding = 0, crossings = 0
+        var current = CGPoint.zero, first = CGPoint.zero
+        func edge(_ a: CGPoint, _ b: CGPoint) {
+            guard (a.y <= target.y) != (b.y <= target.y) else { return }
+            let x = a.x + (target.y - a.y) / (b.y - a.y) * (b.x - a.x)
+            guard x > target.x else { return }
+            crossings += 1
+            winding += b.y > a.y ? 1 : -1
+        }
+        func curve(_ at: (CGFloat) -> CGPoint) {
+            var from = current
+            for i in 1...32 { let to = at(CGFloat(i) / 32); edge(from, to); from = to }
+        }
+        for segment in segments {
+            switch segment {
+            case .move(let p):
+                edge(current, first); current = p; first = p
+            case .line(let p):
+                edge(current, p); current = p
+            case .quad(let p, let c):
+                let s = current
+                curve { t in
+                    let u = 1 - t
+                    return CGPoint(x: u * u * s.x + 2 * u * t * c.x + t * t * p.x, y: u * u * s.y + 2 * u * t * c.y + t * t * p.y)
+                }
+                current = p
+            case .curve(let p, let c1, let c2):
+                let s = current
+                curve { t in
+                    let u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t
+                    return CGPoint(x: a * s.x + b * c1.x + c * c2.x + d * p.x, y: a * s.y + b * c1.y + c * c2.y + d * p.y)
+                }
+                current = p
+            case .close:
+                edge(current, first); current = first
+            }
+        }
+        edge(current, first)
+        return rule == .winding ? winding != 0 : crossings % 2 == 1
+    }
 
     public func copy() -> CGPath? { CGPath(segments: segments) }
     public func mutableCopy() -> CGMutablePath? { CGMutablePath(segments: segments) }

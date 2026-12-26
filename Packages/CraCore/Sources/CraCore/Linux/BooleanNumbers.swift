@@ -18,4 +18,7 @@ func CFNumberIsFloatType(_ number: NSNumber) -> Bool {
     let type = String(cString: number.objCType)
     return type == "d" || type == "f"
 }
+
+/// `autoreleasepool`, which only means something where Objective-C runs: it calls the block.
+public func autoreleasepool<Result>(invoking body: () throws -> Result) rethrows -> Result { try body() }
 #endif

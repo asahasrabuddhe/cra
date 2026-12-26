@@ -109,12 +109,17 @@ public struct L10nCatalog: @unchecked Sendable {
     }
 
     private func pluralFormat(_ key: String, one: String?) -> (text: String, language: String) {
+        // Foundation on Linux crashes reading a `.stringsdict` through a bundle (a null pointer in
+        // `localizedString(forKey:)`), so plural forms fall through to the key there until the Linux build reads the
+        // file's rules itself.
+        #if canImport(Darwin)
         if !isPseudo, let bundle = pluralBundle, pluralKeys.contains(key) {
             return (bundle.localizedString(forKey: key, value: key, table: nil), language)
         }
         if let bundle = englishPluralBundle, englishPluralKeys.contains(key) {
             return (bundle.localizedString(forKey: key, value: key, table: nil), "en")
         }
+        #endif
         if let one, L10nPlurals.readsOneNumber(one) { return (one, "en") }
         return (L10nPlurals.readsOneNumber(key) ? key : "%lld", "en")
     }

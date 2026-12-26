@@ -53,10 +53,10 @@ enum RawDeflate {
 /// `NSData.compressed(using: .zlib)` and `decompressed(using: .zlib)`, which Foundation on Linux doesn't have: raw
 /// DEFLATE through zlib, so a link made on Linux opens on a Mac and the other way round.
 extension NSData {
-    enum CompressionAlgorithm { case zlib }
-    struct CompressionFailure: Error {}
+    public enum CompressionAlgorithm { case zlib }
+    public struct CompressionFailure: Error {}
 
-    func compressed(using algorithm: CompressionAlgorithm) throws -> NSData {
+    public func compressed(using algorithm: CompressionAlgorithm) throws -> NSData {
         let input = self as Data
         var stream = z_stream()
         guard deflateInit2_(&stream, Z_DEFAULT_COMPRESSION, Z_DEFLATED, -15, 8, Z_DEFAULT_STRATEGY, ZLIB_VERSION,
@@ -77,7 +77,7 @@ extension NSData {
         return Data(output.prefix(written)) as NSData
     }
 
-    func decompressed(using algorithm: CompressionAlgorithm) throws -> NSData {
+    public func decompressed(using algorithm: CompressionAlgorithm) throws -> NSData {
         guard let inflated = RawDeflate.inflate(self as Data, limit: 1 << 30) else { throw CompressionFailure() }
         return inflated.output as NSData
     }
