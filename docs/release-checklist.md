@@ -16,6 +16,11 @@ built release app with a test profile. Note anything that fails in the release's
   space, Lock Space…, then Unlock: macOS asks for Touch ID. Cancel leaves it locked. Three wrong fingers, a Mac without
   Touch ID and a closed lid each offer the Mac's password, and it opens the space. Quit Cra and open it again: the space
   is locked, and Remove Space Lock… asks and takes the lock off.
+- **Discussion #929, on an iPhone:** `SpaceLockTests` answers iOS's prompt itself, so the real one needs a person. With a
+  space locked on the Mac, tap Unlock in the phone's Spaces: iOS asks for Face ID. A face it doesn't know, Face ID turned
+  off for Cra in Settings and a phone without Face ID each offer the passcode, and it opens the space. Cancel leaves it
+  locked. Lock another space on the Mac with Cra open on the phone: its Unlock comes up by itself, over iCloud Drive and
+  over CloudKit.
 
 ### Themes and window chrome
 
