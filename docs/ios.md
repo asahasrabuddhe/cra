@@ -61,6 +61,7 @@ Launch arguments put the app in a state for a screenshot or a test:
 | `-CraHoldPill YES` | Keeps the New Tab pill pressed in, as under a finger |
 | `-CraSyncDelay <seconds>` | Makes each read of the synced sidebar take that long |
 | `-CraSpaceLockAnswer yes`, `no` or `noPasscode` | Answers the Face ID or passcode prompt of a locked space (#929), only with `-CraDataDir`; `no,yes` answers the first one no and the rest yes |
+| `-CraSpaceLockSpeed <n>` | Runs the locked spaces' 15 minutes n times as fast |
 | `-CraFakeVoice <text>` | What voice search hears instead of the microphone |
 | `-CraShowVoice YES` | Holds the voice overlay up, for a screenshot |
 | `-CraOnboarding YES` | Shows onboarding on a test's data folder |

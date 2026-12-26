@@ -125,7 +125,10 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     }
     /// The glowing line along the bar's top edge while the page on screen loads.
     let loadingLine = LoadingLineView()
-    var switcher: TabSwitcherView?
+    var switcher: TabSwitcherView? { didSet { if (switcher == nil) != (oldValue == nil) { noteSpaceOnScreen() } } }
+    var spaceLockTimer: Timer?
+    /// The Spaces sheet while it is up.
+    weak var spacesModel: SpacesModel?
     /// The tab button's cards on their way to the tab row or back.
     var tabStackFlight: TabStackFlight?
     /// A tab's page put in the window under the tab row as a finger comes down on its card
@@ -375,7 +378,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     var browseToggleState: (side: MobileBrowseToggle.Side, query: String)?
     /// Whether the switch is offered on this page, as the chrome's last layout worked out.
     var browseToggleOffered = false
-    var isSearching = false
+    var isSearching = false { didSet { if isSearching != oldValue { noteSpaceOnScreen() } } }
     var incognitoSearch = false
     /// The sheet is editing the address of the page on screen (#572): what it opens loads there.
     var editsShownTab = false
@@ -1869,6 +1872,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
             pageContainer.insertSubview(browseLoading, belowSubview: pageDim)
         }
         updateBrowseToggle()
+        noteSpaceOnScreen()
         pageShownAt = CACurrentMediaTime()
     }
 
@@ -2286,8 +2290,13 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     func presentSpaces(selecting space: UUID?) {
         let model = SpacesModel()
         model.showsNewTab = opensTo == .spaces
-        model.looked = { [weak self] in self?.macToday.change { [id = $0] in $0.looked(at: id) } }
-        model.selected = space
+        model.looked = { [weak self] in
+            self?.macToday.change { [id = $0] in $0.looked(at: id) }
+            self?.noteSpaceOnScreen()
+        }
+        model.locked = { [weak self] in self?.spaceLock.locked ?? [] }
+        model.unlock = { [weak self] in self?.unlockSpace($0) }
+        model.selected = space ?? spaceLock.sheetOpens(on: switcher == nil ? store.selected : nil)
         model.favicon = { [weak self] in self?.favicons.icon(for: $0) }
         model.fetchFavicon = { [weak self] in self?.favicons.fetchFromHomePage(for: $0) }
         model.open = { [weak self] address, space in
@@ -2311,7 +2320,12 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
         let sheet = UIHostingController(rootView: SpacesView(model: model))
         model.close = { [weak sheet] in sheet?.closeSheet() }
         sheet.view.backgroundColor = .clear
-        CardSheet.present(sheet, from: topPresenter)
+        spacesModel = model
+        noteSpaceOnScreen()
+        CardSheet.present(sheet, from: topPresenter) { [weak self] in
+            self?.spacesModel = nil
+            self?.noteSpaceOnScreen()
+        }
     }
 
     /// Arc Search's "Save to Arc from any app" how-to, over the Spaces sheet; its button opens a
@@ -2741,6 +2755,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
 
     /// A read of the Mac's sidebar, or a pin: the Pin tile's menu follows, and a link saved to a Space is pinned.
     @objc func syncedSidebarChanged() {
+        if let mac = SyncedSidebar.mac?.document { changeSpaceLock { $0.read(mac) } }
         refreshMenu()
         takeSharedLinks()
     }

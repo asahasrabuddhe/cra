@@ -62,6 +62,7 @@ extension BrowserViewController {
     }
 
     @objc func appDidEnterBackground() {
+        lockSpacesForBackground()
         privacyCoverTraceView.atBackground = privacyCover.superview != nil && privacyCover.alpha == 1 ? "covered" : "shown"
     }
 }

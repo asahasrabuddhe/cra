@@ -14,6 +14,14 @@ final class TabStore {
     private let historiesURL: URL
     private var pages: [UUID: WebPage] = [:]
     private var snapshots: [UUID: UIImage] = [:]
+    /// The Mac's locked spaces: which of the tabs are hidden now. Which spaces have a lock is saved with the tabs.
+    var spaceLock: MobileSpaceLock {
+        didSet {
+            guard document.lockedSpaces != spaceLock.withLock else { return }
+            document.lockedSpaces = spaceLock.withLock
+            scheduleSave()
+        }
+    }
     private var saveScheduled = false
     private let now: () -> Date
 
@@ -30,6 +38,7 @@ final class TabStore {
         } else {
             document = MobileTabsDocument()
         }
+        spaceLock = MobileSpaceLock(withLock: document.lockedSpaces)
     }
 
     static var defaultDirectory: URL {
