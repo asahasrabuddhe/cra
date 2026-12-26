@@ -1,4 +1,5 @@
 #2850  Packages/CraCore/Tests/CraCoreTests/HomePageTests.swift::commandTInALockedSpaceOpensTheBar  7b501a5e9558
 #2850  Packages/CraCore/Tests/CraCoreTests/SpaceLockTests.swift::whatOpensAPageAsksToUnlock  9d01cdeb4cfa
 #2850  Tests/Scenarios/space-lock-commands.scenario  c33db316ad1a
+#2850  Tests/Scenarios/space-lock-every-page.scenario  3a614bb0d093
 #2850  Tests/Scenarios/space-lock-more-pages.scenario  19787ed1cbc1
