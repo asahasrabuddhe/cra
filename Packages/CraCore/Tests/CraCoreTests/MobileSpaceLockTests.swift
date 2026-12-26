@@ -195,4 +195,21 @@ struct MobileSpaceLockTests {
             #expect(document.tabs.count == 1 && document.tabs[0].space == nil)
         }
     }
+
+    // MARK: Send Tabs to Your Mac
+
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func aTabGoesToItsOwnSpaceOrNowhere() throws {
+        let mac = Mac()
+        let secret = tab("secret", space: mac.secret)
+        var today = MobileMacToday()
+        today.looked(at: mac.work)
+        func leave(_ tab: MobileTab, macSpaces: [UUID]) -> PhonePins.Request? {
+            today.leaving(.init(tab: tab.id, url: tab.url, title: tab.title, incognito: false), sendsAll: true, origin: nil,
+                          lockedTo: lock(mac).ownSpace(of: tab), macPages: [], macSpaces: macSpaces, search: MobileSearch(.google), now: now)
+        }
+        #expect(leave(secret, macSpaces: [mac.work]) == nil, "not to the space last looked at")
+        #expect(today.sent.isEmpty, "and it is sent later, once its space is there")
+        #expect(try #require(leave(secret, macSpaces: [mac.work, mac.secret])).spaceID == mac.secret)
+        #expect(try #require(leave(tab("plain"), macSpaces: [mac.secret, mac.work])).spaceID == mac.work)
+    }
 }
