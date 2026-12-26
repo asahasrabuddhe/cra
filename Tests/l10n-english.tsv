@@ -30,6 +30,7 @@ Packages/CraCore/Sources/CraCore/Mobile/MobileSummary.swift	Point %@	a made-up a
 Packages/CraCore/Sources/CraCore/Mobile/MobileSummary.swift	\\nTitle: %@\\n%@\\n	what the model is told
 Packages/CraCore/Sources/CraCore/Mobile/MobileUsageDescriptions.swift	WebKit's Save to Photos on a long-pressed image (#713)	a note for tests on why Info.plist has the key; the text iOS shows is Info.plist's
 Packages/CraCore/Sources/CraCore/Mobile/MobileUsageDescriptions.swift	WebKit's Take Photo or Video in a file upload, and a page's camera	a note for tests on why Info.plist has the key; the text iOS shows is Info.plist's
+Packages/CraCore/Sources/CraCore/Mobile/MobileUsageDescriptions.swift	a locked space's prompt (#929)	a note for tests on why Info.plist has the key; the text iOS shows is Info.plist's
 Packages/CraCore/Sources/CraCore/Mobile/MobileUsageDescriptions.swift	search by voice	a note for tests on why Info.plist has the key; the text iOS shows is Info.plist's
 Packages/CraCore/Sources/CraCore/Mobile/MobileUsageDescriptions.swift	search by voice, and a page's microphone	a note for tests on why Info.plist has the key; the text iOS shows is Info.plist's
 Packages/CraCore/Sources/CraCore/Mobile/MobileUserAgent.swift	 Safari/	part of a web request
