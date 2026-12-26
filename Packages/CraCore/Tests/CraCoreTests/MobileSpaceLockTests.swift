@@ -112,6 +112,16 @@ struct MobileSpaceLockTests {
 
     // MARK: What it hides
 
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func theSheetKeepsItsNameAndIconOnly() throws {
+        let mac = Mac()
+        let shown = MobileSpaces.spaces(in: mac.document, openFolders: Set(mac.document.items.map(\.id)), newTab: true, locked: lock(mac).locked)
+        #expect(shown.map(\.title) == ["Secret", "Work"])
+        #expect(shown[0].isLocked && shown[0].rows.isEmpty && shown[0].emoji == mac.document.spaces[0].emoji)
+        #expect(!shown[1].isLocked && shown[1].rows.count == 6)
+        let open = MobileSpaces.spaces(in: mac.document, locked: lock(mac, open: true).locked)
+        #expect(!open[0].isLocked && open[0].rows.count == 4)
+    }
+
     @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func thePinMenuSaysNothingOfWhatIsInIt() throws {
         let mac = Mac()
         let url = "https://secret.example/pinned"

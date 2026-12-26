@@ -46,6 +46,8 @@ public enum MobileSpaces {
         public var rows: [Row]
         /// The Space's theme, which the light sheet draws as the Mac's sidebar shows it (#1446).
         public var theme: SpaceTheme
+        /// Locked now (`MobileSpaceLock`): no rows, and Unlock in their place.
+        public var isLocked = false
     }
 
     static func tabTitle(item: SidebarItem, tab: TabData) -> String {
@@ -79,9 +81,10 @@ public enum MobileSpaces {
     /// Arc Search lists them: favorites left out, folders shut unless listed in `openFolders`
     /// (the sidebar keeps no open state; Arc Search opens one on a tap). Blank-window spaces are
     /// left out. Each folder carries its icon as the Mac draws it, by the Mac's "More folder icons" (#1446).
-    /// `newTab`: a New Tab row after each Space's pinned rows, before Today.
+    /// `newTab`: a New Tab row after each Space's pinned rows, before Today. `locked`: the Spaces that show only their name
+    /// and icon (Discussion #929).
     public static func spaces(in document: SidebarDocument, openFolders: Set<UUID> = [], moreFolderIcons: Bool = true,
-                              newTab: Bool = false) -> [SpaceView] {
+                              newTab: Bool = false, locked: Set<UUID> = []) -> [SpaceView] {
         let items = Dictionary(document.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let byID = Dictionary(document.spaces.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let ordered = document.spaceOrder.compactMap { byID[$0] } + document.spaces.filter { !document.spaceOrder.contains($0.id) }
@@ -107,6 +110,7 @@ public enum MobileSpaces {
         }
 
         return ordered.filter { $0.standaloneWindowID == nil }.map { space in
+            let isLocked = locked.contains(space.id)
             let pinned = rows(under: space.pinnedContainerID, depth: 0)
             let today = rows(under: space.todayContainerID, depth: 0)
             let header = today.isEmpty ? [] : [Row(id: space.todayContainerID, kind: .todayHeader,
@@ -114,7 +118,8 @@ public enum MobileSpaces {
             let newTabRow = newTab ? [Row(id: space.pinnedContainerID, kind: .newTab, title: L10n.tr("New Tab"), depth: 0)] : []
             return SpaceView(id: space.id, title: space.title, emoji: space.emoji, symbol: space.symbol,
                              iconImage: space.iconImage, iconImageTinted: space.iconImageTinted == true,
-                             colors: space.theme.colors, rows: pinned + newTabRow + header + today, theme: space.theme)
+                             colors: space.theme.colors, rows: isLocked ? [] : pinned + newTabRow + header + today,
+                             theme: space.theme, isLocked: isLocked)
         }
     }
 

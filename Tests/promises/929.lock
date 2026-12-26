@@ -7,6 +7,7 @@
 #929   Packages/CraCore/Tests/CraCoreTests/MobileSpaceLockTests.swift::olderAndNewerTabFilesOpen  ab99935a0184
 #929   Packages/CraCore/Tests/CraCoreTests/MobileSpaceLockTests.swift::onlyASpaceWithALockOpens  2f340abf5afe
 #929   Packages/CraCore/Tests/CraCoreTests/MobileSpaceLockTests.swift::thePinMenuSaysNothingOfWhatIsInIt  71c31933ad56
+#929   Packages/CraCore/Tests/CraCoreTests/MobileSpaceLockTests.swift::theSheetKeepsItsNameAndIconOnly  86a44d0ccdcd
 #929   Packages/CraCore/Tests/CraCoreTests/MobileSpaceLockTests.swift::theSheetOpensOnTheLockedSpaceOfTheTab  35524d153f38
 #929   Tests/BrowserManagerLifecycleTests.swift::lockedSpacePagesCase  08d6c241435b
 #929   Tests/CommandBarIndexTests.swift::lockCommandsFollowTheSpace  2a7e862a988f
