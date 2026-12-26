@@ -9,11 +9,6 @@ final class UIImage {
     /// A capture that came back black (ImageSampling.swift): never one here.
     var looksBlank: Bool { false }
 }
-// CraCore's PageEngine (ProtectedMedia.swift), which PageHistory names, without the rest of that file.
-public enum PageEngine: String, Equatable, Sendable {
-    case chromium
-    case webKit
-}
 final class WKBackForwardListItem {}
 final class WKBackForwardList { var currentItem: WKBackForwardListItem? }
 // What TabStore reads of a page to keep its place (#656): its back and forward list, address, state and scroll.
