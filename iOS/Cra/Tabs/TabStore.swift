@@ -14,9 +14,12 @@ final class TabStore {
     private let historiesURL: URL
     private var pages: [UUID: WebPage] = [:]
     private var snapshots: [UUID: UIImage] = [:]
+    /// Locked tabs' pictures, blurred, while they are locked.
+    private var blurred: [UUID: UIImage] = [:]
     /// The Mac's locked spaces: which of the tabs are hidden now. Which spaces have a lock is saved with the tabs.
     var spaceLock: MobileSpaceLock {
         didSet {
+            if spaceLock.locked != oldValue.locked { blurred = [:] }
             guard document.lockedSpaces != spaceLock.withLock else { return }
             document.lockedSpaces = spaceLock.withLock
             scheduleSave()
@@ -226,7 +229,15 @@ final class TabStore {
 
     // MARK: Pictures
 
+    /// A locked tab's is blurred, wherever it shows.
     func snapshot(_ id: UUID) -> UIImage? {
+        guard let tab = (document.tabs + document.archived).first(where: { $0.id == id }), spaceLock.hides(tab) else { return clearSnapshot(id) }
+        if let image = blurred[id] { return image }
+        blurred[id] = clearSnapshot(id)?.blurredBeyondReading()
+        return blurred[id]
+    }
+
+    private func clearSnapshot(_ id: UUID) -> UIImage? {
         if let image = snapshots[id] { return image }
         // A picture saved before captures were checked may be a black one: it is looked at once,
         // here, and dropped rather than shown.
@@ -238,6 +249,7 @@ final class TabStore {
     func setSnapshot(_ image: UIImage, for id: UUID) {
         guard document.tabs.contains(where: { $0.id == id }) else { return }
         snapshots[id] = image
+        blurred[id] = nil
         let file = snapshotFile(id)
         // Incognito tabs keep their picture in memory only.
         guard document.tabs.first(where: { $0.id == id })?.isIncognito == false else { return }

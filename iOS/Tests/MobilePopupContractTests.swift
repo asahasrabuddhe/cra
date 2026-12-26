@@ -8,6 +8,7 @@ final class UIImage {
     func jpegData(compressionQuality: Double) -> Data? { nil }
     /// A capture that came back black (ImageSampling.swift): never one here.
     var looksBlank: Bool { false }
+    func blurredBeyondReading() -> UIImage? { self }
 }
 final class WKBackForwardListItem {}
 final class WKBackForwardList { var currentItem: WKBackForwardListItem? }

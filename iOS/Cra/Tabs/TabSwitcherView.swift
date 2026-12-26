@@ -102,22 +102,36 @@ final class TabSwitcherView: UIView, UIGestureRecognizerDelegate {
     var focusedID: UUID? { cards.indices.contains(focusedIndex) ? cards[focusedIndex].tabID : nil }
     var isEmpty: Bool { cards.isEmpty }
 
-    /// Shows `tabs`, oldest first, focused on `focus`.
-    func setTabs(_ tabs: [MobileTab], focus: UUID?, snapshot: (UUID) -> UIImage?, favicon: (MobileTab) -> UIImage?,
-                 band: (MobileTab) -> UIColor?) {
+    /// What a tab's card shows.
+    struct Card {
+        var tab: MobileTab
+        var snapshot: UIImage?
+        var favicon: UIImage?
+        var band: UIColor?
+        /// Its space is locked (Discussion #929): `snapshot` is a blur, and a lock stands where its icon and title were.
+        var isLocked = false
+    }
+
+    /// Draws a card again after its space locked or opened.
+    func refresh(_ card: Card) {
+        views[card.tab.id]?.configure(card)
+        setNeedsLayout()
+    }
+
+    /// Shows `cards`, oldest first, focused on `focus`.
+    func setTabs(_ tabs: [Card], focus: UUID?) {
         stopSettling()
         views.values.forEach { $0.removeFromSuperview() }
         views = [:]
-        for (index, tab) in tabs.enumerated() {
-            let card = TabCardView(tabID: tab.id)
-            card.configure(title: tab.displayTitle, snapshot: snapshot(tab.id), favicon: favicon(tab),
-                           incognito: tab.isIncognito, band: band(tab))
+        for (index, content) in tabs.enumerated() {
+            let card = TabCardView(tabID: content.tab.id)
+            card.configure(content)
             card.accessibilityIdentifier = "tab-card-\(index)"
             addSubview(card)
-            views[tab.id] = card
+            views[content.tab.id] = card
         }
-        row = MobileTabRow(cards: tabs.map(\.id))
-        position = CGFloat(tabs.firstIndex { $0.id == focus } ?? max(0, tabs.count - 1))
+        row = MobileTabRow(cards: tabs.map(\.tab.id))
+        position = CGFloat(tabs.firstIndex { $0.tab.id == focus } ?? max(0, tabs.count - 1))
         setNeedsLayout()
     }
 
@@ -598,12 +612,14 @@ final class TabCardView: UIView {
         set {}
     }
 
-    func configure(title text: String, snapshot: UIImage?, favicon: UIImage?, incognito: Bool, band colour: UIColor?) {
-        title.text = text
-        picture.image = snapshot
+    func configure(_ card: TabSwitcherView.Card) {
+        let incognito = card.tab.isIncognito, colour = card.band
+        let favicon = card.isLocked ? UIImage(systemName: "lock.fill") : card.favicon
+        title.text = card.isLocked ? nil : card.tab.displayTitle
+        picture.image = card.snapshot
         isIncognito = incognito
         bandWord.isHidden = !incognito
-        subtitle.isHidden = !incognito
+        subtitle.isHidden = !incognito || card.isLocked
         frost.isHidden = !incognito
         clip.backgroundColor = incognito ? .clear : Self.fill
         // A dark colourless mark (GitHub's octocat) would vanish on the dark row: it takes the
@@ -616,7 +632,7 @@ final class TabCardView: UIView {
         icon.backgroundColor = favicon == nil ? Palette.barControlFill : .clear
         band.backgroundColor = colour
         band.isHidden = colour == nil
-        accessibilityLabel = text
+        accessibilityLabel = card.isLocked ? L10n.tr("Locked tab") : card.tab.displayTitle
     }
 
     /// Places the card. `frame` is its place in the row; `fill` (0…1) grows it to the whole

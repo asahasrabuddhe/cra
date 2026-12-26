@@ -1940,7 +1940,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     /// frames, or hidden, draws nothing, and that would be the tab's preview until the next one.
     @discardableResult
     private func keepSnapshot(_ image: UIImage?, for id: UUID) -> Bool {
-        guard let image, !image.looksBlank else { return false }
+        guard let image, !image.looksBlank, store.existingPage(id)?.isLocked != true else { return false }
         store.setSnapshot(image, for: id)
         refreshTabStack()
         return true
@@ -1996,11 +1996,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
         // Every page has its card, a private one too: it shrinks into it.
         let onRow = store.selected != nil
         // Private tabs have their site's icon too (kept in memory only), and a frosted card at rest.
-        switcher.setTabs(
-            tabs, focus: focus,
-            snapshot: store.snapshot,
-            favicon: { self.favicons.icon(for: $0.url) },
-            band: { self.bandColour(for: $0) })
+        switcher.setTabs(tabs.map(card(for:)), focus: focus)
         switcher.expandedID = onRow ? selected : nil
         // A private page fades into its blurred card as the row opens; no other private card does.
         switcher.crossfadeID = store.selected.flatMap { $0.isIncognito ? $0.id : nil }
@@ -2057,7 +2053,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     /// its page back in the window now, at the bottom of the page's container under the row, so
     /// a pick only moves it within the container and it shows from the grow's first frame.
     func tabSwitcher(_ switcher: TabSwitcherView, mayPick id: UUID) {
-        guard let page = store.existingPage(id), page !== shownPage, page !== warmPage else { return }
+        guard let page = store.existingPage(id), page !== shownPage, page !== warmPage, !page.isLocked else { return }
         dropWarmPage()
         guard page.webView.superview == nil else { return }
         layoutPageView(page)

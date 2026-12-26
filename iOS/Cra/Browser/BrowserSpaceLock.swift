@@ -72,12 +72,19 @@ extension BrowserViewController {
     /// A space locked or opened: everything on screen that lists its tabs is drawn again.
     private func spaceLockChanged() {
         if shownPageIsLocked { closeWhatShowsThePage() }
+        if let id = tabArchivedBySwipe, let tab = store.archived.first(where: { $0.id == id }), spaceLock.hides(tab) {
+            tabArchivedBySwipe = nil
+            tabArchivedBySwipePicture = nil
+        }
         // An export's text, or a page's address, goes with the lock.
         dismissSheet { $0 is UIActivityViewController }
         for page in store.loadedPages {
             page.isLocked = store.tabs.first { $0.id == page.tabID }.map(spaceLock.hides) ?? false
         }
         updateLockedPage()
+        if let switcher {
+            for tab in store.rowTabs where tab.space != nil { switcher.refresh(card(for: tab)) }
+        }
         refreshTabStack(animated: false)
         spacesModel?.refresh()
         refreshMenu()
@@ -132,8 +139,37 @@ extension BrowserViewController {
         }
     }
 
+    /// `tab`'s card in the tab switcher.
+    func card(for tab: MobileTab) -> TabSwitcherView.Card {
+        let locked = spaceLock.hides(tab)
+        return TabSwitcherView.Card(tab: tab, snapshot: store.snapshot(tab.id), favicon: locked ? nil : favicons.icon(for: tab.url),
+                                    band: bandColour(for: tab), isLocked: locked)
+    }
+
     /// Cra went to the background: every space locks.
     func lockSpacesForBackground() {
         changeSpaceLock { $0.leaveApp() }
     }
+}
+
+extension UIImage {
+    /// The picture so blurred that nothing on the page can be read or told: a locked tab's card.
+    func blurredBeyondReading() -> UIImage? {
+        // Drawn tiny first: the blur is cheap, and the detail is gone rather than smeared.
+        let small = CGSize(width: 24, height: max(1, (24 * size.height / max(1, size.width)).rounded()))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let tiny = UIGraphicsImageRenderer(size: small, format: format).image { _ in draw(in: CGRect(origin: .zero, size: small)) }
+        guard let input = CIImage(image: tiny) else { return nil }
+        let scale = 8.0
+        let blurred = input.transformed(by: CGAffineTransform(scaleX: scale, y: scale)).clampedToExtent()
+            .applyingGaussianBlur(sigma: 2 * scale)
+        let rect = CGRect(x: 0, y: 0, width: small.width * scale, height: small.height * scale)
+        guard let image = Self.blurContext.createCGImage(blurred, from: rect) else { return nil }
+        // The size of the page's own picture, so the card lays it out the same.
+        return UIImage(cgImage: image, scale: rect.width / max(1, size.width), orientation: .up)
+    }
+
+    private static let blurContext = CIContext()
 }
