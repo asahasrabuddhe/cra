@@ -514,11 +514,16 @@ extension MainWindowController {
     }
 
     /// Shift-Return on a search in the bar (Instant Links, #407): the row, the plan and the results go to
-    /// the space this window shows.
+    /// the space this window shows. A locked one is unlocked before anything is searched (#2850).
     func runInstantLinks(_ phrase: String, engine: ChromiumSearchEngine) {
-        InstantLinksService.shared.run(phrase: phrase, space: focusedSpaceID, engine: engine, store: store,
+        let space = focusedSpaceID, asNewTab = sidebarUI.newTabPlaceholderActive
+        app.unlockSpace(space) { [weak self] in self?.runInstantLinks(phrase, engine: engine, in: space, asNewTab: asNewTab) }
+    }
+
+    private func runInstantLinks(_ phrase: String, engine: ChromiumSearchEngine, in space: UUID, asNewTab: Bool) {
+        InstantLinksService.shared.run(phrase: phrase, space: space, engine: engine, store: store,
                                        host: .init(windowID: windowID, load: { [weak self] id in self?.browsers.ensureRuntime(for: id) }),
-                                       asNewTab: sidebarUI.newTabPlaceholderActive)
+                                       asNewTab: asNewTab)
         // Its row is at the top of Today at once, under the Library. The bar, still open, gives the page the keys as it closes.
         closeLibrary(focusingPage: false)
     }

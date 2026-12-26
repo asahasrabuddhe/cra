@@ -82,3 +82,21 @@ until-log cra://debug?spaceLock=pasted space lock pasted: .* open in front, side
 until-log cra://debug?selectedTab=pasted selected tab pasted: \S+n=pasted$
 cra://debug?spaceLockDo=lockNow
 until-log cra://debug?spaceLock=relocked space lock relocked: .* locked in front
+# Instant Links asks before it searches: refused, no search is made; unlocked, the results open in sight.
+cra://debug?spaceLockAnswer=no
+cra://commandbar?query=top%203%20pizza%20places%20in%20naples
+wait 1
+cra://debug?key=%0D,36,131072
+wait 3
+until-log cra://debug?instantLinks=nolinks Cra instant links nolinks: .* rows=0 .* opened=-
+until-log cra://debug?spaceLock=nolinks space lock nolinks: .* locked in front, sidebar lock, page lock, pages 0
+reject-log GET /instant-links\.html
+cra://debug?spaceLockAnswer=yes
+cra://commandbar?query=top%203%20pizza%20places%20in%20naples
+wait 1
+cra://debug?key=%0D,36,131072
+expect-log GET /instant-links\.html
+until-log cra://debug?instantLinks=linked Cra instant links linked: .* opened=3 .* today=\[1\*,2,3
+until-log cra://debug?spaceLock=linked space lock linked: .* open in front, sidebar list, page page
+cra://debug?spaceLockDo=lockNow
+until-log cra://debug?spaceLock=linksrelocked space lock linksrelocked: .* locked in front

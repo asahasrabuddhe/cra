@@ -56,8 +56,8 @@ public enum SpaceLockCommand {
     /// What puts something in the space in front, changes its profile or resets its tabs: nothing of it would show behind the lock.
     public static let waitForUnlock: Set<String> = ["newFolder", "newEasel", NewDocumentApp.commandID, "changeProfile", "resetSpaceTabs"]
 
-    /// What opens a page: with the space locked these ask to unlock it, then run. Paste and Go asks too, once it knows what
-    /// to open.
+    /// What opens a page: with the space locked these ask to unlock it, then run. Paste and Go and Instant Links ask too, once
+    /// they know what to open.
     public static let asksToUnlock: Set<String> = [HistoryPage.action, "openPasswords", "manageExtensions", "languageSettings",
                                                    "clearBrowsingData", "releaseNotes", "joinNextMeeting"]
 
