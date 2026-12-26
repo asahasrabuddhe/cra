@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Settings ▸ Profiles ▸ "Ask to clean up tabs", one per profile under Archive tabs after: how long Not Now hides the

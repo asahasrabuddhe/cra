@@ -1,4 +1,10 @@
+// Needs ImageIO, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(ImageIO)
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import CraCore
 import Foundation
 import ImageIO
@@ -231,3 +237,4 @@ struct AppIconGridTests {
         return maxX < 0 ? nil : CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1)
     }
 }
+#endif

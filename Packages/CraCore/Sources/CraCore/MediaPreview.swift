@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Arc's preview for a picture or video picked in Library ▸ Media (BaseHomeComponents'

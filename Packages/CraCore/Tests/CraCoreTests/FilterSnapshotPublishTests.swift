@@ -1,3 +1,5 @@
+// Needs CryptoKit, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(CryptoKit)
 import CryptoKit
 import Foundation
 import Testing
@@ -190,3 +192,4 @@ struct FilterSnapshotPublishTests {
         #expect(onAgain.revision == first.revision)
     }
 }
+#endif

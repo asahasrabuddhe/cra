@@ -1,4 +1,10 @@
+// Needs JavaScriptCore, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(JavaScriptCore)
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Testing
 #if canImport(JavaScriptCore)
 import JavaScriptCore
@@ -154,3 +160,4 @@ import CraCore
     }
     #endif
 }
+#endif

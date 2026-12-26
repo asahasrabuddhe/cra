@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Arc's Top App badging: a favorite on Gmail, X or WhatsApp wears a small dot in its tile's bottom right corner while

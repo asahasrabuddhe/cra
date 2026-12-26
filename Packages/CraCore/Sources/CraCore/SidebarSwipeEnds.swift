@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Whether a sideways swipe over the sidebar goes on past the spaces: into the Library before the first one, and to
 /// New Space after the last. With a tab held in a drag it doesn't. Neither page takes a dragged tab, a folder or a

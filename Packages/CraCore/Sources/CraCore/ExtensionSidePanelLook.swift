@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// How an extension's side panel draws its header. Arc has no side panel; Cra's card is Chrome's,

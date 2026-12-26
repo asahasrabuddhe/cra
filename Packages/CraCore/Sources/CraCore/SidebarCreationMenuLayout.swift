@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Where the sidebar's + menu (Arc's ArcMenu from the + button) hangs, in screen coordinates (y up).

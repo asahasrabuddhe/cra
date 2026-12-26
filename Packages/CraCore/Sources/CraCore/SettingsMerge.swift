@@ -39,10 +39,19 @@ public enum SettingsMerge {
         return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
     }
 
+    private static func equal(_ a: Any, _ b: Any) -> Bool {
+        #if canImport(Darwin)
+        return (a as AnyObject).isEqual(b as AnyObject)
+        #else
+        // Swift values don't bridge to objects on Linux by a cast; an array does it for them.
+        return NSArray(array: [a]).isEqual(NSArray(array: [b]))
+        #endif
+    }
+
     private static func same(_ a: Any?, _ b: Any?) -> Bool {
         switch (a, b) {
         case (nil, nil): true
-        case let (a?, b?): (a as AnyObject).isEqual(b as AnyObject)
+        case let (a?, b?): Self.equal(a, b)
         default: false
         }
     }

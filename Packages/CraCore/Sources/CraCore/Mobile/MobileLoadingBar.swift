@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// The thin glowing line along the bottom bar's top edge while the page on screen loads, as in Arc

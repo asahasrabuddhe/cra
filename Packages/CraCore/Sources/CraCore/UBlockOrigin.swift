@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationXML)
+import FoundationXML
+#endif
 
 /// uBlock Origin as Cra installs it: the signed package from its own GitHub releases, which Chrome's installer checks and
 /// Chrome then keeps current from the package's own update address (dist/chromium/update.xml), as it does a Web Store

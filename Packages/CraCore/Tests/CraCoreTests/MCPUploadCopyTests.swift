@@ -1,3 +1,5 @@
+// Needs Darwin, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(Darwin)
 import Darwin
 import Foundation
 import Testing
@@ -123,3 +125,4 @@ struct MCPUploadCopyTests {
         }
     }
 }
+#endif

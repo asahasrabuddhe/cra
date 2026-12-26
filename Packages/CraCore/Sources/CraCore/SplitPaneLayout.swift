@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Pure layout for Arc-style split panes, after ARCUI.SplitViewControllerLayout:

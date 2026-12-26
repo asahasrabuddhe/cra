@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// The Boost code panel's eyedropper (Arc 1.172.1: "Show Selector Picker" / "Hide Selector

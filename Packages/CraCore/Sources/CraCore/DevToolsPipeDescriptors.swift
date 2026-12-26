@@ -110,8 +110,13 @@ public enum DevToolsPipeDescriptors {
     }
 
     private static func path(of fd: Int32) -> String? {
+        #if canImport(Darwin)
         var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN))
         guard fcntl(fd, F_GETPATH, &buffer) != -1 else { return nil }
         return String(cString: buffer)
+        #else
+        // Linux has no F_GETPATH: /proc/self/fd/<n> is a link to the open file.
+        return try? FileManager.default.destinationOfSymbolicLink(atPath: "/proc/self/fd/\(fd)")
+        #endif
     }
 }

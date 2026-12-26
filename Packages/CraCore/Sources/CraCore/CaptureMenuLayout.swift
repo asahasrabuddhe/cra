@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Arc's menu beside a capture (Arc 1.173.1, a 2x still, 17 Nov 2026): a "Send To…" field on

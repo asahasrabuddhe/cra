@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// The springs the home page moves on, as SwiftUI's `spring(response:dampingFraction:)` (PeekControlLook.Spring turns

@@ -1,3 +1,5 @@
+// Needs JavaScriptCore, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(JavaScriptCore)
 import CraCore
 import Foundation
 import JavaScriptCore
@@ -196,3 +198,4 @@ struct CalendarPreviewTests {
         #expect(!CalendarPreview.shouldPoll(secondsSinceInput: 0, lastAttempt: recent, now: now, windowSeen: false, force: true))
     }
 }
+#endif

@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Subtitles on the Picture in Picture window. Chromium's window shows the video's pixels only, so a site's subtitles

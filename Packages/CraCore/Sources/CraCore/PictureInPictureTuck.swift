@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// The Picture in Picture window tucked away past the left or right edge of the screen, all but a strip of it, with the
 /// video playing on (#2680). Behind a setting that's off by default (`AppSettings.pictureInPictureTucksAway`): Arc's

@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Settings ▸ Tabs ▸ "New tab opens" (AppSettings.newTabOpens).

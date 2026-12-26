@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// The titled window Cra puts around an extension's popup (Arc's BrowserExtensionWindow, #701): the
 /// popup's page sits `border` inside the window's sides and bottom, so the window's own border line

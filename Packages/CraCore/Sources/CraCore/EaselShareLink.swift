@@ -1,4 +1,6 @@
+#if canImport(Compression)
 import Compression
+#endif
 import Foundation
 
 /// Share Easel… (byearc's "Easels: a shareable canvas"). Arc kept a shared easel on arc.net and
@@ -246,6 +248,11 @@ public enum EaselShareLink {
     /// output would exceed `maxBytes` so a crafted zlib bomb cannot expand into unbounded memory.
     static func decompress(_ data: Data, maxBytes: Int = maxJSONBytes) -> Data? {
         guard !data.isEmpty, maxBytes >= 0 else { return nil }
+        #if !canImport(Compression)
+        // Rejects trailing bytes after the end of the deflate stream, as the Compression branch does.
+        guard let inflated = RawDeflate.inflate(data, limit: maxBytes), inflated.trailingBytes == 0 else { return nil }
+        return inflated.output
+        #else
         let chunkSize = 64 * 1024
         let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: chunkSize)
         defer { buffer.deallocate() }
@@ -296,6 +303,7 @@ public enum EaselShareLink {
                 }
             }
         }
+        #endif
     }
 
     /// A picture's extension from its first bytes: JPEG and PNG, what Share Easel… writes.

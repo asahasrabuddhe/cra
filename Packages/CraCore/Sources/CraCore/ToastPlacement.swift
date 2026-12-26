@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Where Arc's toast (ShinyToast in the app) sits: 8 pt below the top of the page and 9 pt in from its right
 /// edge (Arc 1.171, 2 Nov 2026). Beside the Library the page keeps its width and runs past the window's right

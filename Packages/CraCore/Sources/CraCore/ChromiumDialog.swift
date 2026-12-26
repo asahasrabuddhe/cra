@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Chromium's window-modal dialogs: the extension install prompt, the prompt to remove one, the
 /// one that turns an extension back on after it asks for more. Chromium shows each as a sheet on

@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Folder cards (GitHub #971, after Dia), Cra's own and off by default (Settings ▸ Tabs ▸ Sidebar ▸ "Open folders on
 /// cards"): an open folder and everything listed under it sit on a rounded card (Dia's tab group card: a faint fill and

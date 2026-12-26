@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Where a small app window such as Check for Updates… opens: centred over the browser window in use, then pulled
 /// onto that display's visible frame so no part of it lands under the menu bar, the Dock or off the screen.

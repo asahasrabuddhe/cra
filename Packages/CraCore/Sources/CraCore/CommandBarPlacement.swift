@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Where the bar that ⌘T and ⌘L open over the page sits in its window (#2006). Its top is 168.5 pt above the
 /// window's middle whatever it lists, so the field stays put while the rows below it change. Measured in Arc 1.178.1

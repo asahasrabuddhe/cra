@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// A right-click (or a press held on) Back or Forward: Arc's BackForwardList menu (GitHub #416).

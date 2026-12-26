@@ -1,3 +1,5 @@
+// Needs SQLite3, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(SQLite3)
 import Foundation
 import SQLite3
 import Testing
@@ -128,3 +130,4 @@ struct WholeHistoryImportTests {
         #expect(!WholeHistoryImport.finished(engineAnswer: -2), "Cra quitting: kept for the next launch")
     }
 }
+#endif

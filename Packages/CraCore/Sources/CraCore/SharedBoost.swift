@@ -1,4 +1,6 @@
+#if canImport(Compression)
 import Compression
+#endif
 import Foundation
 
 /// A Boost that travels between Macs: a gallery boost (`boosts/<slug>/boost.json` in this repo,
@@ -239,6 +241,9 @@ public struct SharedBoost: Codable, Equatable, Sendable {
     /// rejecting empty, corrupt, truncated, or over-limit streams without allocating past `limit`.
     static func decompressedZlib(_ data: Data, limit: Int) -> Data? {
         guard !data.isEmpty, limit >= 0 else { return nil }
+        #if !canImport(Compression)
+        return RawDeflate.inflate(data, limit: limit)?.output
+        #else
         let chunkSize = min(65_536, max(1, limit))
         var scratch = [UInt8](repeating: 0, count: chunkSize)
         var output = Data()
@@ -284,6 +289,7 @@ public struct SharedBoost: Codable, Equatable, Sendable {
                 }
             }
         }
+        #endif
     }
 
     /// A gallery `boost.json`, or a link's unpacked JSON.

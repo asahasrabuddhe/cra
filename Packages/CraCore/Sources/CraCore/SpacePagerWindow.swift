@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Pure index math for lazy space column mounting and visibility in SpacePagerView.
 public enum SpacePagerWindow {

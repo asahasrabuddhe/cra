@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// How far the blue outline Mission Control draws round a window reaches past it (#1693). Mission Control takes a window

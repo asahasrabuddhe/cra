@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// How the Site Control Center answers the pointer (GitHub #1815), measured frame by frame on giladgd's recordings of
 /// Arc (Dec 2026, 1x, 60 fps) from the area each control covers, which reads a tenth of a pixel.

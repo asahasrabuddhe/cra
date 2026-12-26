@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Arc's site controls glyph, on the button that comes up over the sidebar's address field (GitHub #1742, @giladgd's
@@ -26,6 +30,8 @@ public enum SiteControlsGlyph {
     public static let knobRadius = 1.22
     public static let knobStroke = 1.0
 
+    // The glyph is built by stroking paths into outlines, which only CoreGraphics does: Mac and iPhone only for now.
+    #if canImport(CoreGraphics)
     /// The glyph's ink in a `side`-point square, to be filled (nonzero).
     public static func outline(side: Double) -> CGPath {
         glyph(side: side, filled: false)
@@ -67,4 +73,5 @@ public enum SiteControlsGlyph {
         }
         return filled ? frame.union(stroke).subtracting(sliders) : stroke.union(sliders)
     }
+    #endif
 }

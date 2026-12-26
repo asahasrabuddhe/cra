@@ -1,3 +1,5 @@
+// Needs JavaScriptCore, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(JavaScriptCore)
 import CraCore
 import Foundation
 import JavaScriptCore
@@ -98,3 +100,4 @@ struct FindSelectionTests {
         #expect(FindCommand.selectionWait > 0 && FindCommand.selectionWait <= 0.3)
     }
 }
+#endif

@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Arc's image editor for a capture (Capture ▸ Edit, `EaselUI.ModalImageEditor`; Arc 1.174 measured live on

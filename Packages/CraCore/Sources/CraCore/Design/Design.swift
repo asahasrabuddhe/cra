@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Cra's design vocabulary: the corner, ink, motion, shadow and type values a view takes by the role of what it draws,

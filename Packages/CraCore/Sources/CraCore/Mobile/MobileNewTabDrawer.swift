@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// The new tab drawer while it is out: the search sheet grown out of the bar's pill, as opposed to

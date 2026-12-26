@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// The ring that leaves a key chip in Settings ▸ Shortcuts while it records (#2156, giladgd's recordings of Arc 1.178

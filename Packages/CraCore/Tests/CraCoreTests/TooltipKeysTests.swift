@@ -1,5 +1,9 @@
 @testable import CraCore
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Testing
 
 /// A tooltip's key caps go down with the keys, and its shortcut sends it away, as Arc's (GitHub #2154).

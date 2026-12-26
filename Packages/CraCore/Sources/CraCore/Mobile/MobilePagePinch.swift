@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Pinching in on a page that isn't zoomed. With the site's Pinch to Summarize on it summarizes the page, as in Arc
 /// Search. Switched off, or on a phone that can't summarize, it opens the tab row, as Safari's opens its tab overview

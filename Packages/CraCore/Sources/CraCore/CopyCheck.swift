@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Arc's confirmation on the Copy URL glyph (GitHub #361), measured on Arc 1.172.2 (11 Nov 2026) at

@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Arc's Library button glyph (Arc 1.173, `HomeBadging.HomeButton`): a box with a star, a dot and a

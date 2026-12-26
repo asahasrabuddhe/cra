@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Arc's "+" past the last space, from Arc 1.173.1's code (`ARCUI.EdgeFeedbackView` at

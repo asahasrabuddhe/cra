@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Where a view drawn over the page goes among the browser window's views. Drawing follows each layer's zPosition, clicks
 /// follow the views' order: with the two apart, the floating sidebar was drawn over a Peek and its clicks went to the

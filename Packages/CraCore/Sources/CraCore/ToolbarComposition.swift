@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Which buttons Arc's toolbar carries, in order, for a pane's state; PaneToolbarView makes

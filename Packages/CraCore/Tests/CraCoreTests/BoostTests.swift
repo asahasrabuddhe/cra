@@ -1,3 +1,5 @@
+// Needs JavaScriptCore, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(JavaScriptCore)
 import CraCore
 import Foundation
 import JavaScriptCore
@@ -364,3 +366,4 @@ struct BoostScriptSiteTests {
         #expect(shown(b, 1) > 1 && shown(b, 0) < 0 && shown(b, 1) - shown(b, 0) < 1.3)
     }
 }
+#endif

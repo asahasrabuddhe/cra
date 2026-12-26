@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// The trailing end of a tab's sidebar row: its controls (a peek badge, the unread
 /// dot, the close button on hover) laid out right to left from the fill's end, and the width that

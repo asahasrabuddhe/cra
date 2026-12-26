@@ -1,3 +1,5 @@
+// Needs CoreText, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(CoreText)
 import CoreText
 import CraCore
 import Foundation
@@ -190,3 +192,4 @@ struct LiveFolderTextTests {
         #expect(try JSONDecoder().decode(LiveFolderPluginConfiguration.self, from: Data(saved.utf8)) == plugin)
     }
 }
+#endif

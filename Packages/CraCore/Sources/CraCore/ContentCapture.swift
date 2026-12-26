@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Arc's Capture (⇧⌘2): the page dims and greys, the part about to be captured stays in colour,
@@ -132,7 +136,7 @@ public enum ContentCapture {
 
     private static func number(_ v: Any?) -> CGFloat? {
         if let d = v as? Double { return CGFloat(d) }
-        if let n = v as? NSNumber { return CGFloat(truncating: n) }
+        if let n = v as? NSNumber { return CGFloat(n.doubleValue) }
         return nil
     }
 

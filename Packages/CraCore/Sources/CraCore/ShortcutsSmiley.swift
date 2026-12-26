@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// The face on the second big key of Settings ▸ Shortcuts, which comes alive as the tab opens (#2156, giladgd's

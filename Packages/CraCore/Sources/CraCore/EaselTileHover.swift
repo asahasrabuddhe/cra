@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Arc's Library ▸ Easels tile under the pointer (Arc 1.173.1, a 120 Hz screen recording read

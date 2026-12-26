@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Whether a Little Window's page is drawing, and what to do when it isn't (GitHub #848).

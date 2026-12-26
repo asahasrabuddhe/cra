@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// How much of the iPhone app's screen the keyboard covers, from UIKit's keyboard notifications.
 ///

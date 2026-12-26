@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Dragging a route in the Air Traffic Control sheet: the first match wins, so the order is part of what a route does.

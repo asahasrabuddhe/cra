@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Whether a browser window that macOS calls not visible is really out of sight, for Arc's automatic

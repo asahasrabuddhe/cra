@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// What the window's side safe areas mean, for each thing that reads them. iOS reports three kinds of

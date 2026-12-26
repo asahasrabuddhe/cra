@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// A tab dragged from the sidebar and held at the sidebar's side edge pages to the space next to

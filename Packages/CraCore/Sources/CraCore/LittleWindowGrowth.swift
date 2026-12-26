@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// How Arc's Little Arc grows out of the pointer as it opens. Arc lays the window out at its final frame and has the

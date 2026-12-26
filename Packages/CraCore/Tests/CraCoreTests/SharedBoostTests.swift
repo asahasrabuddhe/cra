@@ -1,3 +1,5 @@
+// Needs Compression, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(Compression)
 import Compression
 @testable import CraCore
 import Foundation
@@ -389,3 +391,4 @@ struct SharedBoostTests {
         #expect(SharedBoost.from(link: bombLink) == nil)
     }
 }
+#endif

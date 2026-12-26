@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// A folder preview's rows: one for each tab, and one for each Split View with all its panes, as the open folder

@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Two panes of a split trade places: the pane menu's "Swap Panes" (two panes) or "Swap With ▸" (more), and a pane

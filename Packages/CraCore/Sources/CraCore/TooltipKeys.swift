@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// A tooltip's key caps while the keyboard is used (#2154): each cap is down while its key is held, and the shortcut's

@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// The iPhone app's tab switcher: a row of page cards, the newest on the right and on top. The

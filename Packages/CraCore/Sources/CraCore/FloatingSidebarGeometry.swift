@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Where the pointer brings the hidden sidebar out and where it lets it go. Both the shell's

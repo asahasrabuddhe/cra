@@ -1,3 +1,5 @@
+// Needs JavaScriptCore, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(JavaScriptCore)
 import CraCore
 import Foundation
 #if canImport(JavaScriptCore)
@@ -138,3 +140,4 @@ struct ListPageRulesTests {
     }
     #endif
 }
+#endif

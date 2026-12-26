@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// How the search sheet comes up from the pill, from Arc Search and Cra recorded at 60 fps on the same iPhone

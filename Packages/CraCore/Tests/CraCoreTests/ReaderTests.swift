@@ -1,3 +1,5 @@
+// Needs WebKit, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(WebKit)
 import CraCore
 import Foundation
 import Testing
@@ -336,4 +338,5 @@ final class FixturePage: NSObject, WKNavigationDelegate {
         }
     }
 }
+#endif
 #endif

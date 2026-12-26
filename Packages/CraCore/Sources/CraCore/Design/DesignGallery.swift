@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// `cra://design`: Cra's design system drawn in a window of its own, every token by its role on a light and a dark

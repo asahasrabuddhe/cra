@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Arc's empty Favorites card ("Drag to add Favorites", #157) closes for good with its ×, and then a tab dragged to the
 /// top of the sidebar brings it back under the pointer: let go there, the tab becomes a favorite, and the card hides

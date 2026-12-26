@@ -1,3 +1,5 @@
+// Needs Compression, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(Compression)
 @testable import CraCore
 import Compression
 import Foundation
@@ -327,3 +329,4 @@ struct EaselShareLinkTests {
         }
     }
 }
+#endif

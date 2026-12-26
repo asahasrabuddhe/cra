@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// CRA_TEST_SCREEN=<display>: every window a test instance opens lands on that display, not on

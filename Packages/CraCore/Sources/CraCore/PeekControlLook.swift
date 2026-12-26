@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// One of the round buttons beside a Peek card (Arc's `confirmCloseModal`, `openInSpaceExpander`

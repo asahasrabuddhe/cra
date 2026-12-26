@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// How Settings' member card answers the pointer, as Arc 1.176.0's membership card does. Measured on a recording of
 /// Arc (4 Dec 2026, 169 frames): over the card it grows 5 % and turns about both of its axes, so that the corner under

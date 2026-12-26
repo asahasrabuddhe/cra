@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Text in the capture editor (Capture ▸ Edit), as Arc's (#2154, giladgd's recording of Arc 1.178 at 1x): bold and white,
 /// centred, on a black band that hugs each line and rounds every corner where two lines differ in width, so it reads on

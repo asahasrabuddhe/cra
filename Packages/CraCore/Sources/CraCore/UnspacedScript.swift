@@ -41,9 +41,15 @@ public enum UnspacedScript {
     /// and Thai; in any other script the run is one word.
     public static func count(in run: some StringProtocol) -> Int {
         guard run.contains(where: holds) else { return 1 }
+        #if canImport(Darwin)
         var count = 0
         let text = String(run)
         text.enumerateSubstrings(in: text.startIndex..., options: [.byWords, .substringNotRequired]) { _, _, _, _ in count += 1 }
         return max(1, count)
+        #else
+        // Foundation on Linux can't split by words. Until the Linux build asks ICU itself, two characters a word,
+        // which is near the average in Chinese and Japanese.
+        return max(1, (run.count + 1) / 2)
+        #endif
     }
 }

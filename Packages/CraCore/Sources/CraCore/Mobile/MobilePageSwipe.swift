@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// How a swipe across the page looks while it goes and once it is let go (`MobileSwipe.navigation` decides where it

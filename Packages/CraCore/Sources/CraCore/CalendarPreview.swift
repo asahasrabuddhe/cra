@@ -127,9 +127,19 @@ public enum CalendarPreview {
     private static let meetingHosts = ["meet.google.com", "zoom.us", "teams.microsoft.com", "teams.live.com", "whereby.com", "webex.com", "around.co"]
 
     static func meetingAddress(in text: String) -> String? {
+        #if canImport(Darwin)
         guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return nil }
-        for match in detector.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
-            guard let url = match.url, let host = url.host?.lowercased(), url.scheme?.hasPrefix("http") == true else { continue }
+        let urls = detector.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap(\.url)
+        #else
+        // Foundation on Linux has no NSDataDetector: take what starts with http:// or https://, up to a space or a
+        // closing bracket or quote.
+        guard let links = try? NSRegularExpression(pattern: #"https?://[^\s<>"')\]]+"#) else { return nil }
+        let urls = links.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
+            Range(match.range, in: text).flatMap { URL(string: String(text[$0])) }
+        }
+        #endif
+        for url in urls {
+            guard let host = url.host?.lowercased(), url.scheme?.hasPrefix("http") == true else { continue }
             if meetingHosts.contains(where: { host == $0 || host.hasSuffix("." + $0) }) { return url.absoluteString }
         }
         return nil

@@ -1,5 +1,9 @@
 @testable import CraCore
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Testing
 
 /// Where an extension's popup opens without a button: Arc's window corner (#1703).

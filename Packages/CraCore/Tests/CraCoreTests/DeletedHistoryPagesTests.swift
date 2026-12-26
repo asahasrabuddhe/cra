@@ -1,3 +1,5 @@
+// Needs SQLite3, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(SQLite3)
 import CraCore
 import Foundation
 import SQLite3
@@ -102,3 +104,4 @@ struct DeletedHistoryPagesTests {
         #expect(stays.history == [page: both])
     }
 }
+#endif

@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// A boost's name in the Site Control Center (GitHub #1815): it has the whole row, and with the pointer on the row it gives

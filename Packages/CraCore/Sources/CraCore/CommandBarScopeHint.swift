@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// The trailing shortcut hint offered on the command bar's input row ("Search YouTube  Tab" or
 /// "Search YouTube  Tab or Space", #2048): the key labels, connector, and right-to-left layout shared by

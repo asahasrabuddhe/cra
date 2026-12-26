@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Two fingers swiped toward a toast's edge (right, for Cra's toast at the page's top right) or up send it away, as

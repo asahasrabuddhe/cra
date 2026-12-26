@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// A Document Picture in Picture window (`documentPictureInPicture.requestWindow`, Google Meet's

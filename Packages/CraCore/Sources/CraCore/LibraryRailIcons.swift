@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// The six pages of the Library's rail, each with an icon of two colours that plays once when its page
@@ -210,6 +214,7 @@ public enum LibraryRailIcons {
 
     // MARK: Drawing
 
+    #if canImport(CoreGraphics)
     /// Draws `icon` as it is at `frame` into the 36 pt box at the context's origin (y down). `secondary`
     /// nil leaves the insides empty: a piece in front still hides the lines behind it.
     ///
@@ -272,6 +277,7 @@ public enum LibraryRailIcons {
             ctx.restoreGState()
         }
     }
+    #endif
 
     /// The rectangle the icon's ink falls in at rest, lines included.
     public static func restBounds(_ icon: LibraryRailIcon) -> CGRect {

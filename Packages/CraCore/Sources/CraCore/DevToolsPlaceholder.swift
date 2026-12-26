@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// The room Chrome's docked DevTools frontend leaves for the page it inspects. The frontend fills
 /// the page's whole area (a pane's body in the browser window, the page area of a Little Window or

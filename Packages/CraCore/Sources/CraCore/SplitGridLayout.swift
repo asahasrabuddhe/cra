@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// The sizes a grid split keeps (`SplitData.grid`): each column's share of the width and each

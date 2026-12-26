@@ -1,3 +1,5 @@
+// Needs JavaScriptCore, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(JavaScriptCore)
 import CraCore
 import Foundation
 import Testing
@@ -605,3 +607,4 @@ struct ProtectedVideosTests {
     }
     #endif
 }
+#endif

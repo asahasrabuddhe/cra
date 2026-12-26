@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// One page of a mixed site that moved to WebKit for the video it plays (`MixedMediaSite`). The
 /// choice is the page's, not the site's: the tab's next video, or anything that isn't a video,
@@ -503,7 +506,7 @@ public enum ProtectedVideoHandoff {
     private static func cookies(fromProtocolAnswer json: String, now: Date, keeps: (String) -> Bool) -> [HTTPCookie] {
         guard let root = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
               let list = root["cookies"] as? [[String: Any]] else { return [] }
-        return list.compactMap { c in
+        return list.compactMap { c -> HTTPCookie? in
             guard let name = c["name"] as? String, !name.isEmpty, let value = c["value"] as? String,
                   let domain = (c["domain"] as? String)?.lowercased(), c["partitionKey"] == nil else { return nil }
             let host = domain.hasPrefix(".") ? String(domain.dropFirst()) : domain
@@ -518,11 +521,14 @@ public enum ProtectedVideoHandoff {
             }
             if c["secure"] as? Bool == true { p[.secure] = "TRUE" }
             if c["httpOnly"] as? Bool == true { p[HTTPCookiePropertyKey("HttpOnly")] = "TRUE" }
+            // Foundation on Linux has no SameSite on HTTPCookie yet.
+            #if canImport(Darwin)
             switch (c["sameSite"] as? String)?.lowercased() {
             case "strict": p[.sameSitePolicy] = HTTPCookieStringPolicy.sameSiteStrict.rawValue
             case "lax": p[.sameSitePolicy] = HTTPCookieStringPolicy.sameSiteLax.rawValue
             default: break
             }
+            #endif
             return HTTPCookie(properties: p)
         }
     }

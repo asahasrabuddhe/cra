@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// The card a tab shows once its page's process ended by itself, as Arc's SadTabHostView (1.178.2, #2360): a sad face and
 /// "Tab crashed. Maybe reload the page?" in the middle, the error code in the corner. Points, measured on Arc's window.

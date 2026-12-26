@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// The panes of a split sliding to their new places when they are rearranged (a pane dragged by its bar onto another,

@@ -1,4 +1,10 @@
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#elseif canImport(Musl)
+import Musl
+#endif
 import Foundation
 
 /// How big the files an agent uploads (`page_upload`) can be. Cra hands the page a private copy of each, so a file can't
@@ -36,6 +42,7 @@ public enum MCPUploadCopy {
         var before = stat()
         guard fstat(source, &before) == 0 else { throw Failure.read }
         guard Int64(before.st_size) == size else { throw Failure.changed }
+        #if canImport(Darwin)
         if clones, fclonefileat(source, AT_FDCWD, destination, 0) == 0 {
             // A clone has the file's own flags and mode: a locked one could not be removed again.
             guard lchflags(destination, 0) == 0, chmod(destination, 0o600) == 0 else { throw Failure.create }
@@ -44,6 +51,7 @@ public enum MCPUploadCopy {
             guard copy.st_size == before.st_size else { throw Failure.changed }
             return .clone
         }
+        #endif
         let folder = URL(fileURLWithPath: destination).deletingLastPathComponent()
         let free = (try? folder.resourceValues(forKeys: [.volumeAvailableCapacityKey]))?.volumeAvailableCapacity
         guard MCPUploadLimits.fits(bytes: Int64(before.st_size), free: free.map(Int64.init)) else { throw Failure.diskFull }
@@ -65,8 +73,15 @@ public enum MCPUploadCopy {
         }
         var after = stat()
         guard fstat(source, &after) == 0, after.st_size == before.st_size,
-              after.st_mtimespec.tv_sec == before.st_mtimespec.tv_sec,
-              after.st_mtimespec.tv_nsec == before.st_mtimespec.tv_nsec else { throw Failure.changed }
+              Self.modified(after) == Self.modified(before) else { throw Failure.changed }
         return .written
+    }
+
+    private static func modified(_ info: stat) -> [Int] {
+        #if canImport(Darwin)
+        return [Int(info.st_mtimespec.tv_sec), Int(info.st_mtimespec.tv_nsec)]
+        #else
+        return [Int(info.st_mtim.tv_sec), Int(info.st_mtim.tv_nsec)]
+        #endif
     }
 }

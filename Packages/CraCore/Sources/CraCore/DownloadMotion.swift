@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 // How a download moves between the page, the Library button and the list over it (GitHub #1747). Measured frame by frame

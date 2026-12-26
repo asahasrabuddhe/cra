@@ -1,5 +1,9 @@
 import Foundation
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// What the home page can show besides its search and the mark, each switched on or off by right-clicking the page
 /// (HomePageChoices). Victor, 10 Dec 2026: the Default Browser bar and the shortcut tip are always on, not switches, and

@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Dia's drag in the sidebar, on "Open folders on cards" (#971): the dragged rows leave the list, the rows behind them

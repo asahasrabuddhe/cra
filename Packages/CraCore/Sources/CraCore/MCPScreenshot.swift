@@ -1,5 +1,9 @@
 import CoreFoundation
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// Decisions for `page_screenshot`: argument validation, capture-clip and scale planning, CDP

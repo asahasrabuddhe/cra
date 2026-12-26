@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// Where the Settings window comes back when it is opened again. Its bottom edge can be dragged down to make it taller
 /// (Discussion #2138; Arc's is fixed), and it keeps that height while Cra runs.

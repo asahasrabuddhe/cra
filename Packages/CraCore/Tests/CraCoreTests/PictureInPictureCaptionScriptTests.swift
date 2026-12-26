@@ -1,3 +1,5 @@
+// Needs JavaScriptCore, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(JavaScriptCore)
 #if canImport(JavaScriptCore)
 import Foundation
 import JavaScriptCore
@@ -140,4 +142,5 @@ import Testing
         #expect(page.run("first === __craCaptions && heard.enterpictureinpicture.length === 1").toBool())
     }
 }
+#endif
 #endif

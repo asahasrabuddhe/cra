@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 /// How far Chromium keeps a page's input view (WebContentsViewCocoa) inside its Chrome window
 /// from each edge. Usually zero: the page fills the window. A bar that Chromium's views draw above

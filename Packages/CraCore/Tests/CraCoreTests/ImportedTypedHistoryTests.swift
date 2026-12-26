@@ -1,3 +1,5 @@
+// Needs SQLite3, which Swift on Linux doesn't have: these tests run on Apple systems only for now.
+#if canImport(SQLite3)
 import Foundation
 import SQLite3
 import Testing
@@ -139,3 +141,4 @@ struct ImportedTypedHistoryTests {
         #expect(ImportedTypedHistory.chromiumDate(13_300_000_000_000_000) == Date(timeIntervalSince1970: 1_655_526_400))
     }
 }
+#endif

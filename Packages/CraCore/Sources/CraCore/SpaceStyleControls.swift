@@ -1,4 +1,8 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 import Foundation
 
 /// The theme editor's intensity slider and grain dial as Arc 1.173.1 has them (its SpaceStyleEditor
