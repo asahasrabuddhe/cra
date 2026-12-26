@@ -122,7 +122,7 @@ struct PrivacyPane: View {
             SettingsFeatureCard {
                 SettingsPlainRow("Clear browsing data",
                                    detail: "Delete history, cookies and cache for this space’s profile.",
-                                   trailing: { Button(L10n.tr("Clear…")) { actions.openURL(BrowsingDataClear.pageURL) } })
+                                   trailing: { Button(L10n.tr("Clear…")) { actions.openURL(BrowsingDataClear.pageURL) }.clickTarget(L10n.tr("Clear…")) })
                 SettingsCardDivider()
                 // Discussion #1282: one switch that stops everything Cra itself sends.
                 SettingsToggleRow("Send anonymous data to Cra",

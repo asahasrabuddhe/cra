@@ -594,7 +594,7 @@ extension AppDelegate {
         if let name = dict["clearProfileData"] {
             let profile = store.profiles.first { $0.name == name }
             guard profile != nil || name == "Default" else { CraLog.note("clear profile data: no \(name)"); return true }
-            openProfilePage(BrowsingDataClear.pageURL, profileID: profile?.id).showWindow(nil)
+            openProfilePage(BrowsingDataClear.pageURL, profileID: profile?.id)
             CraLog.note("clear profile data: \(name)")
             return true
         }

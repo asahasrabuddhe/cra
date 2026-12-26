@@ -100,3 +100,38 @@ until-log cra://debug?instantLinks=linked Cra instant links linked: .* opened=3 
 until-log cra://debug?spaceLock=linked space lock linked: .* open in front, sidebar list, page page
 cra://debug?spaceLockDo=lockNow
 until-log cra://debug?spaceLock=linksrelocked space lock linksrelocked: .* locked in front
+# Settings' pages ask, and so does installing an extension from a file: refused, Settings stays up and nothing opens; unlocked,
+# the page opens in sight.
+cra://debug?spaceLockAnswer=no
+cra://debug?clearProfileData=Default
+cra://debug?installCrx=${FIXTURES}/DroppedMV2.crx
+cra://debug?settingsPane=privacy
+wait 1
+cra://debug?settingsEnd=1
+wait 1
+cra://debug?settingsClick=Clear…
+expect-log settings click Clear…: clicked
+wait 1
+until-log cra://debug?blockFilters=refused block filters refused: pane=privacy sheet=0
+until-log cra://debug?browserWindows=nosettings browser windows nosettings: kind=normal listed=1 tabs=6 open=0
+until-log cra://debug?spaceLock=nosettings space lock nosettings: .* locked in front, sidebar lock, page lock, pages 0
+reject-log crx install: .*opening chrome://extensions
+cra://debug?spaceLockAnswer=yes
+cra://debug?settingsClick=Clear…
+until-log cra://debug?selectedTab=cleared selected tab cleared: chrome://settings/clearBrowserData
+until-log cra://debug?spaceLock=settings space lock settings: .* open in front, sidebar list, page page
+# The page is open in that space, so from another one it is that space that asks: refused, the window stays where it is.
+cra://debug?spaceLockDo=lockNow
+until-log cra://debug?spaceLock=settingsrelocked space lock settingsrelocked: .* locked in front
+cra://action/newSpace
+wait 1
+cra://debug?spaceCreation=type:Studio
+cra://debug?spaceCreation=create
+until-log cra://debug?spaceLock=studio space lock studio: Studio without a lock in front
+cra://debug?spaceLockAnswer=no
+cra://debug?clearProfileData=Default
+wait 1
+until-log cra://debug?spaceLock=stays space lock stays: Studio without a lock in front
+cra://debug?spaceLockAnswer=yes
+cra://debug?clearProfileData=Default
+until-log cra://debug?spaceLock=other space lock other: Personal open in front, sidebar list, page page
