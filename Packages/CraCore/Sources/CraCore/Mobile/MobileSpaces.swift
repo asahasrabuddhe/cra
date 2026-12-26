@@ -60,7 +60,7 @@ public enum MobileSpaces {
         tabsWithPlace(in: document).map { ($0.item, $0.tab) }
     }
 
-    static func tabsWithPlace(in document: SidebarDocument) -> [(item: SidebarItem, tab: TabData, space: String, pinned: Bool)] {
+    static func tabsWithPlace(in document: SidebarDocument) -> [(item: SidebarItem, tab: TabData, space: String, spaceID: UUID, pinned: Bool)] {
         let items = Dictionary(document.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         // The file comes from another device: a folder inside itself must not loop.
         func tabs(under parent: UUID, depth: Int) -> [(SidebarItem, TabData)] {
@@ -72,8 +72,8 @@ public enum MobileSpaces {
             }
         }
         return document.spaces.filter { $0.standaloneWindowID == nil }.flatMap { space in
-            tabs(under: space.pinnedContainerID, depth: 0).map { ($0.0, $0.1, space.title, true) }
-                + tabs(under: space.todayContainerID, depth: 0).map { ($0.0, $0.1, space.title, false) }
+            tabs(under: space.pinnedContainerID, depth: 0).map { ($0.0, $0.1, space.title, space.id, true) }
+                + tabs(under: space.todayContainerID, depth: 0).map { ($0.0, $0.1, space.title, space.id, false) }
         }
     }
 

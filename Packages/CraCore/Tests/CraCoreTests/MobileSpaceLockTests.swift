@@ -122,6 +122,19 @@ struct MobileSpaceLockTests {
         #expect(!open[0].isLocked && open[0].rows.count == 4)
     }
 
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func searchAndTheRowsUnderItLeaveItsTabsOut() {
+        let mac = Mac()
+        let hidden = lock(mac).visible(mac.document)
+        #expect(MobileSuggestions.macSites(in: hidden).allSatisfy { $0.space == mac.work })
+        #expect(MobileRecentTabs.rows(open: [], archived: [], mac: hidden).map(\.title) == ["Work pinned", "Work inside"])
+        let open = lock(mac, open: true).visible(mac.document)
+        #expect(open == mac.document)
+        // What a row opens is its space's, so it locks with it.
+        let row = MobileSuggestions.rows(typed: "secret", completions: [], sites: MobileSuggestions.macSites(in: open)).first
+        #expect(row?.space == mac.secret)
+        #expect(MobileRecentTabs.rows(open: [], archived: [], mac: open).first?.space == mac.secret)
+    }
+
     @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func thePinMenuSaysNothingOfWhatIsInIt() throws {
         let mac = Mac()
         let url = "https://secret.example/pinned"

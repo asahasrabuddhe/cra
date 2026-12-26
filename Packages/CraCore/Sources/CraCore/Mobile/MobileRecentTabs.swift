@@ -13,12 +13,15 @@ public enum MobileRecentTabs {
         public var source: Source
         /// When the page was last used: a Mac tab picked on the Mac, a phone tab closed. A swipe away holds until then.
         public var lastUsed: Date?
+        /// The Mac's space a Mac tab is in: the tab it opens is that space's (`MobileTab.space`).
+        public var space: UUID?
 
-        public init(title: String, url: String, source: Source, lastUsed: Date?) {
+        public init(title: String, url: String, source: Source, lastUsed: Date?, space: UUID? = nil) {
             self.title = title
             self.url = url
             self.source = source
             self.lastUsed = lastUsed
+            self.space = space
         }
     }
 
@@ -60,7 +63,7 @@ public enum MobileRecentTabs {
         let closed = archived.filter { !$0.isIncognito && !$0.url.isEmpty && !openKeys.contains(MobileSuggestions.pageKey($0.url)) }
             .sorted { $0.lastActive > $1.lastActive }
         let candidates = ordered.map { Row(title: MobileSpaces.tabTitle(item: $0.item, tab: $0.tab), url: $0.tab.url, source: .mac,
-                                           lastUsed: $0.tab.timeLastActiveAt) }
+                                           lastUsed: $0.tab.timeLastActiveAt, space: $0.spaceID) }
             + closed.map { Row(title: $0.displayTitle, url: $0.url, source: .closed($0.id), lastUsed: $0.lastActive) }
         var seen = Set<String>()
         return Array(candidates.filter { row in
