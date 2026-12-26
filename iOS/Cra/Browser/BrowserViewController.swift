@@ -2928,6 +2928,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     func leave(_ tab: MobileTab, readingFirst: Bool = true) {
         let origin = spaceTabs.space(of: tab.id)
         guard settings.value.sendsTabsToMac || origin != nil else { return }
+        let lockedTo = spaceLock.ownSpace(of: tab)
         var leaving = MobileMacToday.Leaving(tab: tab.id, url: tab.url, title: tab.title, incognito: tab.isIncognito)
         if let page = store.existingPage(tab.id), let url = page.webView.url?.absoluteString {
             leaving.url = url
@@ -2937,15 +2938,16 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
         let spaces = SyncedSidebar.macSpaceIDs
         if spaces.isEmpty {
             guard readingFirst else { return }
-            return SyncedSidebar.hasSpaces { [weak self] has in if has { self?.send(leaving, origin: origin) } }
+            return SyncedSidebar.hasSpaces { [weak self] has in if has { self?.send(leaving, origin: origin, lockedTo: self?.spaceLock.ownSpace(of: tab)) } }
         }
-        send(leaving, origin: origin)
+        send(leaving, origin: origin, lockedTo: lockedTo)
     }
 
-    private func send(_ leaving: MobileMacToday.Leaving, origin: UUID?) {
+    private func send(_ leaving: MobileMacToday.Leaving, origin: UUID?, lockedTo: UUID?) {
         var request: PhonePins.Request?
         macToday.change {
-            request = $0.leaving(leaving, sendsAll: settings.value.sendsTabsToMac, origin: origin, macPages: spaceTabs.macPages(of: leaving.tab),
+            request = $0.leaving(leaving, sendsAll: settings.value.sendsTabsToMac, origin: origin, lockedTo: lockedTo,
+                                 macPages: spaceTabs.macPages(of: leaving.tab),
                                  macSpaces: SyncedSidebar.macSpaceIDs, search: settings.value.search, now: Date())
         }
         if let request { SyncedSidebar.send(request) }
