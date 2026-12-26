@@ -12,17 +12,20 @@ public struct MobileTab: Codable, Equatable, Identifiable {
     /// swipe along the bar changes it for no tab (`MobileTabsDocument.walk`).
     public var lastPicked: Date
     public var isIncognito: Bool
+    /// The Mac's space the tab was opened from, or the tab it was opened from was: it locks with it (`MobileSpaceLock`).
+    public var space: UUID?
 
-    public init(id: UUID = UUID(), url: String, title: String = "", lastActive: Date, isIncognito: Bool = false) {
+    public init(id: UUID = UUID(), url: String, title: String = "", lastActive: Date, isIncognito: Bool = false, space: UUID? = nil) {
         self.id = id
         self.url = url
         self.title = title
         self.lastActive = lastActive
         self.lastPicked = lastActive
         self.isIncognito = isIncognito
+        self.space = space
     }
 
-    private enum CodingKeys: String, CodingKey { case id, url, title, lastActive, lastPicked, isIncognito }
+    private enum CodingKeys: String, CodingKey { case id, url, title, lastActive, lastPicked, isIncognito, space }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -32,6 +35,7 @@ public struct MobileTab: Codable, Equatable, Identifiable {
         lastActive = try c.decode(Date.self, forKey: .lastActive)
         lastPicked = try c.decodeIfPresent(Date.self, forKey: .lastPicked) ?? lastActive
         isIncognito = try c.decodeIfPresent(Bool.self, forKey: .isIncognito) ?? false
+        space = (try? c.decodeIfPresent(UUID.self, forKey: .space)) ?? nil
     }
 
     /// What a card or a row shows: the page's title, or its host until there is one.
