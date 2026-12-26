@@ -71,6 +71,14 @@ struct HomePageTests {
         #expect(HomePage.newTab(opens: .homePage, homeShown: true, forGroup: false, standalone: true) == .barOnHome)
     }
 
+    /// A New Tab made in a locked space would stay behind the lock: ⌘T opens the bar there, whatever is chosen.
+    @Test(.bug("https://github.com/crabrowser/cra/issues/2850"), arguments: NewTabOpens.allCases)
+    func commandTInALockedSpaceOpensTheBar(opens: NewTabOpens) {
+        for homeShown in [false, true] {
+            #expect(HomePage.newTab(opens: opens, homeShown: homeShown, forGroup: false, locked: true) == .bar)
+        }
+    }
+
     @Test func escapeOnAnEmptyNewTabClosesIt() {
         #expect(HomePage.escapeClosesTab(onHomeTab: true, typed: ""))
         #expect(HomePage.escapeClosesTab(onHomeTab: true, typed: "  "))

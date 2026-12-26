@@ -39,7 +39,7 @@ extension MainWindowController {
         // Settings ▸ Tabs ▸ "New tab opens": Home Page makes a New Tab that shows the home page, and the bar opens on its
         // box once it is on screen.
         let newTab = HomePage.newTab(opens: store.settings.newTabOpens, homeShown: homeShown,
-                                     forGroup: group != nil, standalone: isStandalone)
+                                     forGroup: group != nil, standalone: isStandalone, locked: store.isLocked(space: focusedSpaceID))
         // Web Page (#2008): a tab loading the page, an extension's new tab page in Chrome's place, and no bar.
         if mode == .newTab, !fromSidebarAddress, newTab == .pageTab {
             if commandBar.isOpen { commandBar.close() }

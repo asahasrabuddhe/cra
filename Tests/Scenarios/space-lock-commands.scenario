@@ -1,0 +1,31 @@
+# promise: #2850
+# With a locked space in front nothing opens or changes behind the lock.
+budget rss=1200 stalls50=60
+port 47612
+env CRA_TEST_PASTEBOARD=cra.scenario.space-lock-commands
+env CRA_TIDY_FAKE_MODEL=1
+env CRA_INSTANT_LINKS_SEARCH=http://127.0.0.1:47612/instant-links.html?q={searchTerms}
+seed settings.json {"hasSeenImportPrompt": true, "toolbarDefaultMigrated": true, "instantLinks": true}
+cra://open?url=${PAGE}?n=pinned
+expect-log GET /page\.html\?n=pinned
+until-log cra://debug?spaceLock=start space lock start: .* pages 1
+cra://action/pinTab
+cra://debug?cdp=Runtime.evaluate&params={"expression":"location.search='n=away'"}
+expect-log GET /page\.html\?n=away
+until-log cra://debug?browserWindows=away Cra browser windows away: .* tabs=\[\S*n=away\]
+cra://debug?spaceLockAnswer=no
+cra://debug?spaceLockDo=lock
+expect-log space lock: asks before it locks
+wait 1
+cra://debug?answerDialog=Lock%20Space
+until-log cra://debug?spaceLock=locked space lock locked: .* locked in front, sidebar lock, page lock, pages 0
+# ⌘T is the command bar, with Home Page and with Web Page: no New Tab stays behind the lock.
+cra://debug?newTabOpens=homePage
+cra://debug?key=t,17,1048576
+until-log cra://debug?browserWindows=home Cra browser windows home: .* tabs=\[\S*n=away\] .* commandBar=1
+cra://dismiss
+cra://debug?newTabOpens=webPage
+cra://debug?key=t,17,1048576
+until-log cra://debug?browserWindows=web Cra browser windows web: .* tabs=\[\S*n=away\] .* commandBar=1
+cra://dismiss
+cra://debug?newTabOpens=commandBar
