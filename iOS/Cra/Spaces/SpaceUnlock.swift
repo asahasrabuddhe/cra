@@ -11,8 +11,10 @@ enum SpaceUnlock {
     private static var testAnswers: [TestAnswer] = LaunchOptions.value("CraDataDir") == nil ? []
         : (LaunchOptions.value("CraSpaceLockAnswer") ?? "").split(separator: ",").compactMap { TestAnswer(rawValue: String($0)) }
 
-    /// The prompt on screen: a second tap on Unlock doesn't stack another.
+    /// The prompt on screen: a second tap on Unlock doesn't stack another. It takes the front from Cra, so the app
+    /// switcher's cover waits meanwhile.
     private static var asking: LAContext?
+    static var isAsking: Bool { asking != nil }
 
     private static func check() -> SpaceLock.Check {
         switch testAnswers.first {

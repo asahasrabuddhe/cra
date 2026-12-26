@@ -154,8 +154,17 @@ extension BrowserViewController {
                                     band: bandColour(for: tab), isLocked: locked)
     }
 
-    /// Cra went to the background: every space locks.
+    // MARK: The app switcher
+
+    /// Whether a space with a lock, or a tab of one, is on screen: iOS's picture of the window is covered then.
+    var showsSpaceWithLock: Bool {
+        spaceLock.covers(spaces: [spacesModel?.selected, switcher == nil ? shownTab?.space : nil].compactMap { $0 },
+                         row: switcher == nil ? [] : store.rowTabs, searching: isSearching)
+    }
+
+    /// Cra went to the background: every space locks. Before iOS takes its picture, which the cover is in.
     func lockSpacesForBackground() {
+        coverPrivateScreen()
         changeSpaceLock { $0.leaveApp() }
     }
 }

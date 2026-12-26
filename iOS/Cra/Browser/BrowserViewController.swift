@@ -1310,7 +1310,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
         captureSnapshot()
         store.saveNow()
         // Before iOS takes its app switcher picture (#1190).
-        coverPrivateScreen()
+        if !SpaceUnlock.isAsking { coverPrivateScreen() }
     }
 
     // MARK: Search
