@@ -55,4 +55,30 @@ public struct MobileSpaceLock: Equatable, Sendable {
 
     /// When the next one is due to lock, nil when none is away.
     public var nextLock: Date? { session.nextLock }
+
+    // MARK: What
+
+    /// Whether the tab came from a space that is locked now, or was opened from a tab that did.
+    public func hides(_ tab: MobileTab) -> Bool { tab.space.map(locked.contains) ?? false }
+
+    /// The space a tab of a space with a lock belongs to, open or not: the only one Send Tabs to Your Mac may send it to.
+    public func ownSpace(of tab: MobileTab) -> UUID? { tab.space.flatMap { withLock.contains($0) ? $0 : nil } }
+
+    /// The tabs that may be listed outside the tab switcher.
+    public func visible(_ tabs: [MobileTab]) -> [MobileTab] { tabs.filter { !hides($0) } }
+
+    /// The Mac's sidebar without what is in its locked spaces, whose names and icons stay: for the search, the rows under
+    /// its empty field and the Pin menu. It goes by the document's own locks, so a newer one than `read` saw is safe too.
+    public func visible(_ document: SidebarDocument) -> SidebarDocument {
+        let containers = Set(document.spaces.filter { $0.isLockable && !session.open.contains($0.id) }
+            .flatMap { [$0.favoritesContainerID, $0.pinnedContainerID, $0.todayContainerID] })
+        guard !containers.isEmpty else { return document }
+        var shown = document
+        for i in shown.items.indices where containers.contains(shown.items[i].id) { shown.items[i].children = [] }
+        return shown
+    }
+
+    /// The space the Spaces sheet opens on for the tab on screen, so that opening the sheet doesn't lock it. Nil, the
+    /// sheet's own choice, for a tab from a space without a lock.
+    public func sheetOpens(on tab: MobileTab?) -> UUID? { tab.flatMap(ownSpace(of:)) }
 }

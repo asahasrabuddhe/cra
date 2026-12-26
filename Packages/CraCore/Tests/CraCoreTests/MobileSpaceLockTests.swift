@@ -110,6 +110,46 @@ struct MobileSpaceLockTests {
         mac.document.spaces.forEach { #expect(lock.locked.contains($0.id) == ($0.id == mac.secret)) }
     }
 
+    // MARK: What it hides
+
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func thePinMenuSaysNothingOfWhatIsInIt() throws {
+        let mac = Mac()
+        let url = "https://secret.example/pinned"
+        #expect(try #require(MobilePinMenu.menu(for: url, in: mac.document)).isPinned)
+        let menu = try #require(MobilePinMenu.menu(for: url, in: lock(mac).visible(mac.document)))
+        #expect(menu.spaces.map(\.title) == ["Secret", "Work"], "it can still be pinned to")
+        #expect(!menu.isPinned)
+        #expect(menu.folders.map(\.space.title) == ["Work"])
+    }
+
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func itsTabsStayOutOfEveryList() {
+        let mac = Mac()
+        let secret = tab("secret", space: mac.secret), work = tab("work", space: mac.work), plain = tab("plain"), page = tab("page")
+        var document = MobileTabsDocument(tabs: [plain, work, secret, page], selected: page.id,
+                                          archived: [tab("old", space: mac.secret), tab("older")])
+        let locked = lock(mac)
+        #expect(locked.hides(secret) && !locked.hides(work) && !locked.hides(plain))
+        let shown = document.visible(with: locked)
+        #expect(shown.suggestedTabs.map(\.title).sorted() == ["older", "page", "plain", "work"])
+        #expect(!shown.exportText.contains("secret"))
+        #expect(shown.archived.map(\.title) == ["older"])
+        #expect(shown.tabToSwitchTo(forPinned: secret.url, incognito: false) == nil)
+        #expect(document.buttonPreview.map(\.title) == ["secret", "work"])
+        #expect(document.buttonPreview(with: locked).map(\.title) == ["work", "plain"], "the button and the flick up pass over it")
+        document.selected = secret.id
+        #expect(document.buttonPreview(with: locked).map(\.title) == ["work", "plain"], "on a locked tab, the ones to its left")
+        #expect(document.rowTabs.count == 4, "the tab switcher still has its card")
+        #expect(document.visible(with: lock(mac, open: true)) == document)
+    }
+
+    @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func theSheetOpensOnTheLockedSpaceOfTheTab() {
+        let mac = Mac()
+        let lock = lock(mac, open: true)
+        #expect(lock.sheetOpens(on: tab("a", space: mac.secret)) == mac.secret)
+        #expect(lock.sheetOpens(on: tab("b", space: mac.work)) == nil)
+        #expect(lock.sheetOpens(on: nil) == nil)
+    }
+
     // MARK: What is saved
 
     @Test(.bug("https://github.com/crabrowser/cra/issues/929")) func aTabsSpaceIsSaved() throws {

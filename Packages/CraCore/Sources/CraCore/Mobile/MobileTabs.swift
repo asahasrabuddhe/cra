@@ -252,14 +252,25 @@ extension MobileTabsDocument {
     /// button: a second flick comes back, as Arc Search 1.0 toggled.
     public var previousTab: MobileTab? { buttonPreview.first }
 
+    /// The document as the search, the Archive and Export Data may list it: without the tabs a locked space hides.
+    public func visible(with lock: MobileSpaceLock) -> MobileTabsDocument {
+        var shown = self
+        shown.tabs = lock.visible(tabs)
+        shown.archived = lock.visible(archived)
+        return shown
+    }
+
     /// What the tab button previews: the two tabs to the left of the page in the tab switcher,
     /// nearest first, the one in front the tab a swipe right along the bar brings (asked for on
     /// Nov 28; the flick up still goes to `previousTab`). The page itself never shows; with no
     /// page from the row on screen, the row's newest two.
-    public var buttonPreview: [MobileTab] {
+    public var buttonPreview: [MobileTab] { buttonPreview(with: MobileSpaceLock()) }
+
+    /// Without the tabs a locked space hides: the button previews the ones before them, and the flick up goes there.
+    public func buttonPreview(with lock: MobileSpaceLock) -> [MobileTab] {
         let row = rowTabs
-        guard let index = rowIndexOfSelected(in: row) else { return Array(row.reversed().prefix(2)) }
-        return Array(row[..<index].reversed().prefix(2))
+        let left = rowIndexOfSelected(in: row).map { row[..<$0] } ?? row[...]
+        return Array(lock.visible(Array(left)).reversed().prefix(2))
     }
 
     /// The tab `step` along the row from the page on screen, the switcher's order (-1 the one to
