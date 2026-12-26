@@ -129,8 +129,9 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     /// Unlock in place of the page of a locked space (`BrowserSpaceLock`).
     let lockedPage = LockedPageView()
     var spaceLockTimer: Timer?
-    /// The Spaces sheet while it is up, and the Site Settings sheet, which names the page's site.
+    /// The Spaces sheet and the Archive while they are up, and the Site Settings sheet, which names the page's site.
     weak var spacesModel: SpacesModel?
+    weak var archiveModel: ArchiveModel?
     weak var siteSettingsSheet: UIViewController?
     /// The tab button's cards on their way to the tab row or back.
     var tabStackFlight: TabStackFlight?
@@ -1502,14 +1503,18 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     }
 
     private func updateRecentTabs() {
-        let mac: SidebarDocument?
-        if case .spaces(let document) = SyncedSidebar.sheet.opening { mac = document } else { mac = nil }
-        let rows = MobileRecentTabs.rows(open: store.tabs, archived: store.archived, mac: mac,
+        let listed = store.listed
+        let rows = MobileRecentTabs.rows(open: listed.tabs, archived: listed.archived, mac: visibleMac,
                                          dismissed: settings.value.dismissedRecentTabs)
         for row in rows where favicons.icon(for: row.url) == nil {
             favicons.fetchFromHomePage(for: row.url)
         }
         sheet.setRecentTabs(rows.map { ($0, favicons.icon(for: $0.url)) })
+    }
+
+    /// What the sheet lists changed under it: a space locked or opened.
+    func refreshSearchRows() {
+        if sheet.text.isEmpty { updateRecentTabs() } else { searchSheet(sheet, didChangeText: sheet.text) }
     }
 
     /// A Mac tab's icon, asked of its site, arrived while the recent tabs show.
@@ -1548,10 +1553,8 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     /// recent, then archived ones.
     private func knownSites() -> [MobileSuggestions.Site] {
         let favoriteSites = favorites.value.sites.map { MobileSuggestions.Site(title: $0.title, url: $0.url) }
-        let tabs = store.document.suggestedTabs
-        let mac: [MobileSuggestions.Site]
-        if case .spaces(let document) = SyncedSidebar.sheet.opening { mac = MobileSuggestions.macSites(in: document) } else { mac = [] }
-        return favoriteSites + tabs.map { MobileSuggestions.Site(title: $0.displayTitle, url: $0.url) } + mac
+        let mac = visibleMac.map(MobileSuggestions.macSites(in:)) ?? []
+        return favoriteSites + store.listed.suggestedTabs.map { MobileSuggestions.Site(title: $0.displayTitle, url: $0.url, space: $0.space) } + mac
     }
 
     /// Browse for Me is the search engine and this device can run it.
@@ -1597,7 +1600,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     /// editing the page's address (`MobileTabsDocument.tabToSwitchTo(forPinned:incognito:)`); otherwise it opens.
     func searchSheet(_ sheet: SearchSheet, didPickFavorite site: MobileFavorites.Site) {
         guard !sheetLoadsInShownTab,
-              let open = store.document.tabToSwitchTo(forPinned: site.url, incognito: incognitoSearch) else { return go(site.url) }
+              let open = store.listed.tabToSwitchTo(forPinned: site.url, incognito: incognitoSearch) else { return go(site.url) }
         // The page left keeps an up-to-date card, as a new tab's `open` and a closed tab's return take one.
         captureSnapshot()
         store.bringToFront(open.id)
@@ -2352,7 +2355,8 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     // MARK: Settings and archive
 
     @objc func showArchive() {
-        let model = ArchiveModel(tabs: store.archived)
+        let model = ArchiveModel(tabs: store.listed.archived)
+        archiveModel = model
         model.favicon = { [weak self] in self?.favicons.icon(for: $0.url) }
         model.removeTabs = { [weak self] in self?.store.removeArchived($0) }
         model.restore = { [weak self] id in
@@ -2420,7 +2424,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
         }
         model.exportData = { [weak self] rect in
             guard let self else { return }
-            let share = UIActivityViewController(activityItems: [self.store.document.exportText], applicationActivities: nil)
+            let share = UIActivityViewController(activityItems: [self.store.listed.exportText], applicationActivities: nil)
             guard let source = self.topPresenter.view else { return }
             share.popoverPresentationController?.sourceView = source
             share.popoverPresentationController?.sourceRect = source.convert(rect, from: source.window)
@@ -2710,7 +2714,7 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
     /// The pin menu for the page on the Mac's sidebar as the phone shows it, when the Spaces are on the phone.
     func pinMenuModel(for page: WebPage) -> MobilePinMenu? {
         guard let mac = SyncedSidebar.mac, let address = page.webView.url.map({ CleanURL.withoutTrackers($0.absoluteString) }) else { return nil }
-        return MobilePinMenu.menu(for: address, in: mac.shown)
+        return MobilePinMenu.menu(for: address, in: spaceLock.visible(mac.shown))
     }
 
     /// Arc Search's pin menu (April 2024): "Favorite in App"; "Pin to Space:" and a row per Space, its icon at the right;
@@ -2723,6 +2727,8 @@ final class BrowserViewController: UIViewController, SearchSheetDelegate, WebPag
             self?.pageMenuToggleFavorite()
         }
         func pin(spaceID: UUID, folderID: UUID?, existing: UUID?) {
+            // The menu doesn't say whether a locked Space has the page: it is pinned there unless it is already.
+            if spaceLock.locked.contains(spaceID) { return _ = SyncedSidebar.pin(url: address, title: title, spaceID: spaceID) }
             SyncedSidebar.togglePin(url: address, title: title, spaceID: spaceID, folderID: folderID, existing: existing)
         }
         let spaces = model.spaces.map { row in

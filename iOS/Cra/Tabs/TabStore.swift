@@ -51,6 +51,8 @@ final class TabStore {
 
     var tabs: [MobileTab] { document.tabs }
     var selected: MobileTab? { document.selectedTab }
+    /// The tabs as the search, the Archive and Export Data list them: without a locked space's.
+    var listed: MobileTabsDocument { document.visible(with: spaceLock) }
 
     // MARK: Changes
 
@@ -94,7 +96,7 @@ final class TabStore {
     var rowTabs: [MobileTab] { document.rowTabs }
 
     /// Where a flick up on the tab button goes: the tab in front in the button.
-    var previousTab: MobileTab? { document.previousTab }
+    var previousTab: MobileTab? { buttonPreview.first }
 
     /// A flick up on the tab button to `id` (`MobileTabsDocument.flick(to:now:)`).
     func flick(to id: UUID) {
@@ -102,8 +104,8 @@ final class TabStore {
         changed()
     }
 
-    /// The two tabs the button's preview shows: those to the page's left in the switcher.
-    var buttonPreview: [MobileTab] { document.buttonPreview }
+    /// The two tabs the button's preview shows: those to the page's left in the switcher, but for locked ones.
+    var buttonPreview: [MobileTab] { document.buttonPreview(with: spaceLock) }
 
     /// The tab `step` along the row from the page, where a swipe along the bar goes.
     func rowTab(beside step: Int) -> MobileTab? { document.rowTab(beside: step) }

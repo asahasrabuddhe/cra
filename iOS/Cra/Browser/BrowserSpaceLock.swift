@@ -15,6 +15,12 @@ extension BrowserViewController {
     /// The Mac's space `page`'s tab came from, which a tab opened from it takes on.
     func space(of page: WebPage) -> UUID? { store.tabs.first { $0.id == page.tabID }?.space }
 
+    /// The Mac's sidebar as last read, without what its locked spaces hide.
+    var visibleMac: SidebarDocument? {
+        guard case .spaces(let document) = SyncedSidebar.sheet.opening else { return nil }
+        return spaceLock.visible(document)
+    }
+
     // MARK: When it locks
 
     /// `-CraSpaceLockSpeed <n>`: the lock's clock runs n times as fast, so a UI test needn't wait out the 15 minutes.
@@ -86,7 +92,9 @@ extension BrowserViewController {
             for tab in store.rowTabs where tab.space != nil { switcher.refresh(card(for: tab)) }
         }
         refreshTabStack(animated: false)
+        if isSearching { refreshSearchRows() }
         spacesModel?.refresh()
+        archiveModel?.tabs = store.listed.archived
         refreshMenu()
     }
 
